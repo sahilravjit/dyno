@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WORKOUT TIMER</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root,
+    [data-theme="dark"] {
+      --bg: #121212;
+      --surface: #181818;
+      --text: #F2F2F2;
+      --muted: #666666;
+      --done: #555555;
+      --border: #2A2A2A;
+      --accent: #FF5500;
+      --accent-soft: rgba(255, 85, 0, 0.12);
+    }
+
+    [data-theme="light"] {
+      --bg: #F6F6F4;
+      --surface: #FFFFFF;
+      --text: #141414;
+      --muted: #767676;
+      --done: #9A9A9A;
+      --border: #DEDED8;
+      --accent: #E04800;
+      --accent-soft: rgba(224, 72, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    /* Utility classes bound to CSS variables */
+    .bg-app { background-color: var(--bg); }
+    .bg-surface { background-color: var(--surface); }
+    .text-main { color: var(--text); }
+    .text-muted { color: var(--muted); }
+    .text-done { color: var(--done); }
+    .border-subtle { border-color: var(--border); }
+    .text-accent { color: var(--accent); }
+    .bg-accent { background-color: var(--accent); }
+    .bg-accent-soft { background-color: var(--accent-soft); }
+    .border-accent { border-color: var(--accent); }
+
+    /* Clean inputs */
+    input[type="text"],
+    input[type="number"] {
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      outline: none;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-app text-main min-h-screen flex flex-col">
+
+  <!-- Main Centered Container -->
+  <div class="w-full max-w-2xl mx-auto px-4 sm:px-6 py-5 sm:py-8 flex-1 flex flex-col">
+
+    <!-- ==================== SCREEN 1: SETUP ==================== -->
+    <section id="screen-setup" class="flex flex-col flex-1">
+
+      <!-- Top Header -->
+      <header class="flex items-center justify-between gap-3 pb-4 border-b border-subtle">
+        <h1 class="text-base sm:text-lg font-bold tracking-wider uppercase">WORKOUT TIMER</h1>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="btn-sound-toggle-setup"
+            type="button"
+            class="text-xs text-muted hover:text-main px-2.5 py-1.5 border border-subtle rounded transition-colors"
+            aria-label="Toggle sound"
+          >
+            [SOUND: ON]
+          </button>
+          <button
+            id="btn-theme-toggle-setup"
+            type="button"
+            class="text-xs text-muted hover:text-main px-2.5 py-1.5 border border-subtle rounded transition-colors"
+            aria-label="Toggle Light or Dark theme"
+          >
+            [LIGHT]
+          </button>
+        </div>
+      </header>
+
+      <!-- Built-In Permanent Presets -->
+      <div class="mt-4 pb-4 border-b border-subtle">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-[11px] uppercase tracking-wider text-muted font-semibold">BUILT-IN PRESETS</h2>
+          <span class="text-[10px] uppercase tracking-wider text-muted">PERMANENT</span>
+        </div>
+        <div id="builtin-presets-list" class="flex flex-wrap gap-2">
+          <!-- Preset buttons rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Workout Name & Save Bar -->
+      <div class="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+        <input
+          id="input-workout-name"
+          type="text"
+          placeholder="Workout name (optional)"
+          class="flex-1 text-sm px-3 py-2.5 border border-subtle rounded bg-surface focus:border-[var(--text)] transition-colors"
+          aria-label="Workout name"
+        />
+        <button
+          id="btn-save-workout"
+          type="button"
+          class="px-4 py-2.5 text-xs font-semibold tracking-wider uppercase border border-subtle rounded hover:border-[var(--text)] hover:text-main text-muted transition-colors shrink-0"
+        >
+          [SAVE WORKOUT]
+        </button>
+      </div>
+
+      <!-- Inline Validation / Confirmation Message -->
+      <div id="setup-message" class="hidden mt-3 text-xs text-accent border border-accent bg-accent-soft px-3 py-2 rounded"></div>
+
+      <!-- Exercise & Rest List -->
+      <div class="mt-5">
+        <div class="flex items-center justify-between text-[11px] uppercase tracking-wider text-muted pb-2 border-b border-subtle">
+          <span># &nbsp;STEP</span>
+          <span>MODE / TARGET &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+        </div>
+
+        <div id="items-list" class="divide-y divide-[var(--border)]">
+          <!-- Rows rendered dynamically -->
+        </div>
+
+        <!-- Add Row Controls -->
+        <div class="mt-3 flex flex-wrap gap-2">
+          <button
+            id="btn-add-exercise"
+            type="button"
+            class="px-3.5 py-2.5 text-xs font-medium border border-subtle rounded hover:border-[var(--text)] transition-colors"
+          >
+            [+ ADD EXERCISE]
+          </button>
+          <button
+            id="btn-add-rest"
+            type="button"
+            class="px-3.5 py-2.5 text-xs font-medium border border-subtle rounded hover:border-[var(--text)] text-muted hover:text-main transition-colors"
+          >
+            [+ ADD REST]
+          </button>
+        </div>
+      </div>
+
+      <!-- Loops & Total Summary -->
+      <div class="mt-6 pt-4 border-t border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="text-xs uppercase tracking-wider text-muted">LOOPS</span>
+          <div class="inline-flex items-center border border-subtle rounded overflow-hidden">
+            <button
+              id="btn-loops-dec"
+              type="button"
+              class="px-3 py-2 text-sm hover:bg-surface active:opacity-70 transition-colors"
+              aria-label="Decrease loops"
+            >−</button>
+            <input
+              id="input-loops"
+              type="number"
+              min="1"
+              max="99"
+              inputmode="numeric"
+              value="3"
+              class="w-12 text-center text-sm font-semibold tabular-nums py-2 border-x border-subtle"
+              aria-label="Number of loops"
+            />
+            <button
+              id="btn-loops-inc"
+              type="button"
+              class="px-3 py-2 text-sm hover:bg-surface active:opacity-70 transition-colors"
+              aria-label="Increase loops"
+            >+</button>
+          </div>
+        </div>
+
+        <div class="text-left sm:text-right">
+          <div id="summary-total-line" class="text-sm sm:text-base font-bold tabular-nums text-main">
+            TOTAL TIME: <span class="text-accent">00:00</span>
+          </div>
+          <div id="summary-breakdown" class="text-[11px] text-muted tabular-nums mt-0.5">
+            1 loop: 00:00 × 1 loop
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Action Buttons -->
+      <div class="mt-5 grid grid-cols-3 gap-3">
+        <button
+          id="btn-reset"
+          type="button"
+          class="col-span-1 py-3.5 px-4 text-xs sm:text-sm font-semibold tracking-wider uppercase border border-subtle rounded text-muted hover:text-main hover:border-[var(--text)] transition-colors"
+        >
+          [RESET]
+        </button>
+        <button
+          id="btn-start"
+          type="button"
+          class="col-span-2 py-3.5 px-4 text-xs sm:text-sm font-bold tracking-wider uppercase rounded bg-accent text-white hover:opacity-90 active:opacity-80 transition-opacity"
+        >
+          [START] &rarr;
+        </button>
+      </div>
+
+      <!-- Saved Workouts Panel -->
+      <div id="saved-workouts-section" class="mt-8 pt-5 border-t border-subtle">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs uppercase tracking-wider text-muted font-semibold">SAVED WORKOUTS</h2>
+          <span id="saved-workouts-count" class="text-[11px] text-muted tabular-nums"></span>
+        </div>
+        <div id="saved-workouts-list" class="space-y-2.5 text-xs">
+          <!-- Saved workouts rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Previous Values / Recent Runs Panel -->
+      <div id="previous-values-section" class="mt-7 pt-5 border-t border-subtle">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs uppercase tracking-wider text-muted font-semibold">PREVIOUS VALUES / RECENT RUNS</h2>
+          <button
+            id="btn-clear-history"
+            type="button"
+            class="text-[11px] text-muted hover:text-accent underline underline-offset-2 transition-colors hidden"
+          >
+            [CLEAR HISTORY]
+          </button>
+        </div>
+        <div id="previous-values-list" class="space-y-2.5 text-xs">
+          <!-- History items rendered dynamically -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== SCREEN 2: ACTIVE WORKOUT ==================== -->
+    <section id="screen-active" class="hidden flex-col flex-1">
+
+      <!-- Top Status Bar -->
+      <header class="pb-3 border-b border-subtle space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div id="active-workout-title" class="text-xs sm:text-sm font-bold uppercase tracking-wider truncate">
+            WORKOUT
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              id="btn-sound-toggle-active"
+              type="button"
+              class="text-[11px] text-muted hover:text-main px-2 py-1 border border-subtle rounded transition-colors"
+            >
+              [SOUND: ON]
+            </button>
+            <button
+              id="btn-theme-toggle-active"
+              type="button"
+              class="text-[11px] text-muted hover:text-main px-2 py-1 border border-subtle rounded transition-colors"
+            >
+              [LIGHT]
+            </button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs tabular-nums text-muted">
+          <div class="flex items-center gap-3">
+            <span id="active-loop-indicator" class="text-main font-semibold">LOOP 1 OF 3</span>
+            <span id="active-step-progress">STEP 1 / 12</span>
+          </div>
+          <span>ELAPSED <span id="active-elapsed-total" class="text-main font-semibold">00:00</span></span>
+        </div>
+      </header>
+
+      <!-- Large Distance-Readable Current Step Readout -->
+      <div id="active-hero" class="py-6 sm:py-8 border-b border-subtle text-center">
+        <div id="active-step-label" class="text-xs uppercase tracking-widest text-muted mb-1">
+          EXERCISE
+        </div>
+        <div id="active-step-name" class="text-xl sm:text-2xl font-bold tracking-tight truncate px-2">
+          Push-ups
+        </div>
+        <div id="active-step-readout" class="mt-2 text-5xl sm:text-7xl font-bold tabular-nums tracking-tight text-accent leading-none">
+          12 REPS
+        </div>
+        <div id="active-reps-elapsed" class="hidden mt-2.5 text-xs text-muted tabular-nums">
+          elapsed 00:00
+        </div>
+        <div id="active-reps-action" class="hidden mt-5">
+          <button
+            id="btn-done-next"
+            type="button"
+            class="px-6 py-3 text-xs sm:text-sm font-bold tracking-wider uppercase rounded bg-accent text-white hover:opacity-90 active:opacity-80 transition-opacity"
+          >
+            [DONE &rarr; NEXT]
+          </button>
+          <div class="mt-1.5 text-[10px] uppercase tracking-wider text-muted">PRESS ENTER</div>
+        </div>
+        <div id="active-paused-badge" class="hidden mt-3 text-xs uppercase tracking-widest text-muted">
+          — PAUSED (SPACE TO RESUME) —
+        </div>
+      </div>
+
+      <!-- Completion Banner (shown when workout finishes) -->
+      <div id="active-done-banner" class="hidden py-6 sm:py-8 border-b border-subtle text-center">
+        <div class="text-xs uppercase tracking-widest text-accent font-semibold mb-2">WORKOUT COMPLETE</div>
+        <div id="done-summary-text" class="text-2xl sm:text-3xl font-bold tabular-nums">
+          ELAPSED 00:00
+        </div>
+      </div>
+
+      <!-- Text-Based Sequence List -->
+      <div id="active-sequence-container" class="flex-1 overflow-y-auto py-4 my-2 max-h-[42vh] sm:max-h-[46vh]">
+        <div id="active-sequence-list" class="space-y-1 text-sm tabular-nums">
+          <!-- Full loop sequence rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Active Workout Controls -->
+      <div id="active-controls-running" class="pt-4 border-t border-subtle grid grid-cols-3 gap-3 mt-auto">
+        <button
+          id="btn-stop"
+          type="button"
+          class="col-span-1 py-3.5 px-4 text-xs sm:text-sm font-semibold tracking-wider uppercase border border-subtle rounded text-muted hover:text-main hover:border-[var(--text)] transition-colors"
+        >
+          [STOP]
+        </button>
+        <button
+          id="btn-pause-resume"
+          type="button"
+          class="col-span-2 py-3.5 px-4 text-xs sm:text-sm font-bold tracking-wider uppercase rounded border border-subtle text-main hover:border-[var(--text)] transition-colors"
+        >
+          [PAUSE]
+        </button>
+      </div>
+
+      <!-- Done Controls -->
+      <div id="active-controls-done" class="hidden pt-4 border-t border-subtle mt-auto">
+        <button
+          id="btn-back-to-setup"
+          type="button"
+          class="w-full py-3.5 px-4 text-xs sm:text-sm font-bold tracking-wider uppercase rounded bg-accent text-white hover:opacity-90 active:opacity-80 transition-opacity"
+        >
+          &larr; [BACK TO SETUP]
+        </button>
+      </div>
+
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         CONSTANTS & STORAGE KEYS
+      ===================================================================== */
+      const STORAGE_KEYS = {
+        CURRENT: 'wt_current_v2',
+        SAVED_WORKOUTS: 'wt_saved_workouts_v1',
+        HISTORY: 'wt_history_v2',
+        EXERCISE_PREV: 'wt_exercise_prev_v2',
+        THEME: 'wt_theme_v1',
+        SOUND: 'wt_sound_v1'
+      };
+
+      const BUILTIN_PRESETS = [
+        {
+          id: 'preset_full_body_emom',
+          name: 'Full Body EMOM',
+          loops: 3,
+          items: [
+            { name: 'Pull ups', isRest: false, mode: 'time', duration: 45, reps: 10 },
+            { name: 'Rest', isRest: true, mode: 'time', duration: 15, reps: 10 },
+            { name: 'Swings', isRest: false, mode: 'time', duration: 45, reps: 10 },
+            { name: 'Rest', isRest: true, mode: 'time', duration: 15, reps: 10 },
+            { name: 'Press', isRest: false, mode: 'time', duration: 45, reps: 10 },
+            { name: 'Rest', isRest: true, mode: 'time', duration: 15, reps: 10 },
+            { name: 'Squats', isRest: false, mode: 'time', duration: 45, reps: 10 },
+            { name: 'Rest', isRest: true, mode: 'time', duration: 15, reps: 10 },
+            { name: 'Pushups', isRest: false, mode: 'time', duration: 45, reps: 10 },
+            { name: 'Rest', isRest: true, mode: 'time', duration: 75, reps: 10 }
+          ]
+        },
+        {
+          id: 'preset_upper_block',
+          name: 'Upper Block',
+          loops: 3,
+          items: [
+            { name: 'Pull Ups', isRest: false, mode: 'reps', duration: 45, reps: 10 },
+            { name: 'Rows', isRest: false, mode: 'reps', duration: 45, reps: 10 },
+            { name: 'Dips', isRest: false, mode: 'reps', duration: 45, reps: 10 },
+            { name: 'Press', isRest: false, mode: 'reps', duration: 45, reps: 10 },
+            { name: 'Planks - front, side & back', isRest: false, mode: 'time', duration: 90, reps: 10 }
+          ]
+        },
+        {
+          id: 'preset_lower_block',
+          name: 'Lower Block',
+          loops: 3,
+          items: [
+            { name: 'Pistol Squats', isRest: false, mode: 'reps', duration: 45, reps: 8 },
+            { name: 'OL Deadlifts', isRest: false, mode: 'reps', duration: 45, reps: 10 },
+            { name: 'Nordic Curls', isRest: false, mode: 'reps', duration: 45, reps: 8 },
+            { name: 'Nordic Extensions', isRest: false, mode: 'reps', duration: 45, reps: 8 },
+            { name: 'Bananas - front, side & back', isRest: false, mode: 'time', duration: 90, reps: 10 }
+          ]
+        },
+        {
+          id: 'preset_posterior_pull',
+          name: 'Posterior Pull',
+          loops: 3,
+          items: [
+            { name: 'Pull Ups Bar', isRest: false, mode: 'reps', duration: 45, reps: 10 },
+            { name: 'Deadlifts One Leg', isRest: false, mode: 'reps', duration: 45, reps: 10 },
+            { name: 'Inverted Rows', isRest: false, mode: 'reps', duration: 45, reps: 10 },
+            { name: 'Hamstring walks', isRest: false, mode: 'reps', duration: 45, reps: 10 },
+            { name: 'Face Pulls', isRest: false, mode: 'reps', duration: 45, reps: 12 },
+            { name: 'Biceps Curls', isRest: false, mode: 'reps', duration: 45, reps: 10 },
+            { name: 'Farmer Carry', isRest: false, mode: 'time', duration: 45, reps: 10 }
+          ]
+        },
+        {
+          id: 'preset_anterior_push',
+          name: 'Anterior Push',
+          loops: 3,
+          items: [
+            { name: 'Dips Rings', isRest: false, mode: 'reps', duration: 45, reps: 10 },
+            { name: 'Squats Slow', isRest: false, mode: 'reps', duration: 45, reps: 10 },
+            { name: 'Overhead press', isRest: false, mode: 'reps', duration: 45, reps: 10 },
+            { name: 'Quads Nordics', isRest: false, mode: 'reps', duration: 45, reps: 8 },
+            { name: 'Push Ups', isRest: false, mode: 'reps', duration: 45, reps: 12 },
+            { name: 'Triceps Extn', isRest: false, mode: 'reps', duration: 45, reps: 10 },
+            { name: 'Standing Halos', isRest: false, mode: 'reps', duration: 45, reps: 10 }
+          ]
+        }
+      ];
+
+      /* =====================================================================
+         STATE
+      ===================================================================== */
+      let state = {
+        screen: 'setup', // 'setup' | 'active'
+        theme: 'dark',
+        soundEnabled: true,
+        activePresetId: BUILTIN_PRESETS[0].id,
+        workoutName: '',
+        loops: 3,
+        items: [],
+        savedWorkouts: [], // [{ id, name, loops, items, updatedAt }]
+        history: [], // recent runs
+        exercisePrev: {} // { normalizedName: { mode: 'time'|'reps', duration, reps } }
+      };
+
+      // Active workout runtime state
+      let runner = {
+        steps: [], // flattened list of { loop, itemIndex, name, isRest, mode, duration, reps }
+        currentIndex: 0,
+        remainingMs: 0, // used for timed steps
+        stepElapsedMs: 0, // used for reps steps
+        totalElapsedMs: 0,
+        lastTickTime: 0,
+        intervalId: null,
+        isPaused: false,
+        isDone: false,
+        lastBeepSecond: null
+      };
+
+      let audioCtx = null;
+      let messageTimer = null;
+
+      /* =====================================================================
+         DOM REFERENCES
+      ===================================================================== */
+      const el = {
+        screenSetup: document.getElementById('screen-setup'),
+        screenActive: document.getElementById('screen-active'),
+        btnThemeToggleSetup: document.getElementById('btn-theme-toggle-setup'),
+        btnSoundToggleSetup: document.getElementById('btn-sound-toggle-setup'),
+        builtinPresetsList: document.getElementById('builtin-presets-list'),
+        inputWorkoutName: document.getElementById('input-workout-name'),
+        btnSaveWorkout: document.getElementById('btn-save-workout'),
+        setupMessage: document.getElementById('setup-message'),
+        itemsList: document.getElementById('items-list'),
+        btnAddExercise: document.getElementById('btn-add-exercise'),
+        btnAddRest: document.getElementById('btn-add-rest'),
+        btnLoopsDec: document.getElementById('btn-loops-dec'),
+        btnLoopsInc: document.getElementById('btn-loops-inc'),
+        inputLoops: document.getElementById('input-loops'),
+        summaryTotalLine: document.getElementById('summary-total-line'),
+        summaryBreakdown: document.getElementById('summary-breakdown'),
+        btnReset: document.getElementById('btn-reset'),
+        btnStart: document.getElementById('btn-start'),
+        savedWorkoutsCount: document.getElementById('saved-workouts-count'),
+        savedWorkoutsList: document.getElementById('saved-workouts-list'),
+        btnClearHistory: document.getElementById('btn-clear-history'),
+        previousValuesList: document.getElementById('previous-values-list'),
+
+        // Screen 2
+        activeWorkoutTitle: document.getElementById('active-workout-title'),
+        btnSoundToggleActive: document.getElementById('btn-sound-toggle-active'),
+        btnThemeToggleActive: document.getElementById('btn-theme-toggle-active'),
+        activeLoopIndicator: document.getElementById('active-loop-indicator'),
+        activeStepProgress: document.getElementById('active-step-progress'),
+        activeElapsedTotal: document.getElementById('active-elapsed-total'),
+        activeHero: document.getElementById('active-hero'),
+        activeStepLabel: document.getElementById('active-step-label'),
+        activeStepName: document.getElementById('active-step-name'),
+        activeStepReadout: document.getElementById('active-step-readout'),
+        activeRepsElapsed: document.getElementById('active-reps-elapsed'),
+        activeRepsAction: document.getElementById('active-reps-action'),
+        btnDoneNext: document.getElementById('btn-done-next'),
+        activePausedBadge: document.getElementById('active-paused-badge'),
+        activeDoneBanner: document.getElementById('active-done-banner'),
+        doneSummaryText: document.getElementById('done-summary-text'),
+        activeSequenceList: document.getElementById('active-sequence-list'),
+        activeControlsRunning: document.getElementById('active-controls-running'),
+        activeControlsDone: document.getElementById('active-controls-done'),
+        btnStop: document.getElementById('btn-stop'),
+        btnPauseResume: document.getElementById('btn-pause-resume'),
+        btnBackToSetup: document.getElementById('btn-back-to-setup')
+      };
+
+      /* =====================================================================
+         UTILITIES
+      ===================================================================== */
+      function generateId() {
+        return 'id_' + Math.random().toString(36).slice(2, 9);
+      }
+
+      function formatTime(totalSeconds) {
+        const clamped = Math.max(0, Math.floor(totalSeconds));
+        const mins = Math.floor(clamped / 60);
+        const secs = clamped % 60;
+        return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+      }
+
+      function formatCountdown(ms) {
+        return formatTime(Math.ceil(Math.max(0, ms) / 1000));
+      }
+
+      function formatTimestamp(ts) {
+        try {
+          const d = new Date(ts);
+          return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) +
+            ' ' +
+            d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+        } catch (err) {
+          return '';
+        }
+      }
+
+      function normalizeName(name) {
+        return (name || '').trim().toLowerCase();
+      }
+
+      function safeReadStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function safeWriteStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          // Ignore storage quota / privacy errors
+        }
+      }
+
+      function showSetupMessage(msg, autoHideMs = 0) {
+        clearTimeout(messageTimer);
+        if (!msg) {
+          el.setupMessage.classList.add('hidden');
+          el.setupMessage.textContent = '';
+          return;
+        }
+        el.setupMessage.textContent = msg;
+        el.setupMessage.classList.remove('hidden');
+        if (autoHideMs > 0) {
+          messageTimer = setTimeout(() => {
+            el.setupMessage.classList.add('hidden');
+            el.setupMessage.textContent = '';
+          }, autoHideMs);
+        }
+      }
+
+      function sanitizeItem(raw) {
+        const isRest = Boolean(raw.isRest);
+        const mode = isRest ? 'time' : (raw.mode === 'reps' ? 'reps' : 'time');
+        return {
+          id: raw.id || generateId(),
+          name: isRest ? 'Rest' : String(raw.name ?? ''),
+          isRest,
+          mode,
+          duration: Math.max(0, Number(raw.duration) || 0),
+          reps: Math.max(1, Number(raw.reps) || 10)
+        };
+      }
+
+      /* =====================================================================
+         WEB AUDIO API (QUARTZ-STYLE BEEPS)
+      ===================================================================== */
+      function initAudio() {
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) {
+              audioCtx = new AudioContextClass();
+            }
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+        } catch (err) {
+          // Audio not supported
+        }
+      }
+
+      function playTone(freq, durationSec, volume = 0.12, type = 'sine', delaySec = 0) {
+        if (!state.soundEnabled) return;
+        try {
+          initAudio();
+          if (!audioCtx) return;
+
+          const now = audioCtx.currentTime + delaySec;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(volume, now + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(now);
+          osc.stop(now + durationSec + 0.02);
+        } catch (err) {
+          // Ignore audio errors
+        }
+      }
+
+      function playCountdownTick() {
+        playTone(880, 0.06, 0.09, 'sine');
+      }
+
+      function playTransitionBeep() {
+        playTone(1320, 0.14, 0.14, 'triangle');
+      }
+
+      function playCompletionChime() {
+        playTone(880, 0.12, 0.12, 'sine', 0);
+        playTone(1174.66, 0.12, 0.12, 'sine', 0.14);
+        playTone(1760, 0.35, 0.15, 'sine', 0.28);
+      }
+
+      /* =====================================================================
+         THEME & SOUND
+      ===================================================================== */
+      function applyTheme(theme) {
+        state.theme = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', state.theme);
+        const label = state.theme === 'dark' ? '[LIGHT]' : '[DARK]';
+        el.btnThemeToggleSetup.textContent = label;
+        el.btnThemeToggleActive.textContent = label;
+        safeWriteStorage(STORAGE_KEYS.THEME, state.theme);
+      }
+
+      function updateSoundButtons() {
+        const label = state.soundEnabled ? '[SOUND: ON]' : '[SOUND: OFF]';
+        el.btnSoundToggleSetup.textContent = label;
+        el.btnSoundToggleActive.textContent = label;
+        safeWriteStorage(STORAGE_KEYS.SOUND, state.soundEnabled);
+      }
+
+      /* =====================================================================
+         CALCULATIONS & PERSISTENCE
+      ===================================================================== */
+      function computeStats(items, loops) {
+        const safeLoops = Math.max(1, Number(loops) || 1);
+        let loopSeconds = 0;
+        let loopReps = 0;
+        let hasReps = false;
+
+        // Build active single-loop steps (skipping 0-duration / 0-rep rows)
+        const activeLoopItems = [];
+        items.forEach((item) => {
+          if (!item.isRest && item.mode === 'reps') {
+            const reps = Math.max(0, Number(item.reps) || 0);
+            if (reps > 0) {
+              hasReps = true;
+              loopReps += reps;
+              activeLoopItems.push({ isRest: false, mode: 'reps', reps, duration: 0 });
+            }
+          } else {
+            const dur = Math.max(0, Number(item.duration) || 0);
+            if (dur > 0) {
+              loopSeconds += dur;
+              activeLoopItems.push({ isRest: Boolean(item.isRest), mode: 'time', reps: 0, duration: dur });
+            }
+          }
+        });
+
+        // Expand across all loops to count exact timed seconds, rep work, and implicit between-set rest
+        const expanded = [];
+        for (let l = 0; l < safeLoops; l++) {
+          for (let i = 0; i < activeLoopItems.length; i++) {
+            expanded.push(activeLoopItems[i]);
+          }
+        }
+
+        let implicitRestTransitions = 0;
+        for (let i = 0; i < expanded.length - 1; i++) {
+          if (!expanded[i].isRest && !expanded[i + 1].isRest) {
+            implicitRestTransitions += 1;
+          }
+        }
+
+        const totalSeconds = loopSeconds * safeLoops;
+        const totalReps = loopReps * safeLoops;
+        const hasImplicitRest = implicitRestTransitions > 0;
+        const isEstimated = hasReps || hasImplicitRest;
+
+        // Estimate: 4s per rep + 22.5s (midpoint of 15-30s) rest between consecutive exercises with no explicit rest
+        const estRepSeconds = totalReps * 4;
+        const estImplicitRestSeconds = implicitRestTransitions * 22.5;
+        const estTotalSeconds = totalSeconds + estRepSeconds + estImplicitRestSeconds;
+
+        const isEmpty = expanded.length === 0;
+        const estMinutes = isEmpty ? 0 : Math.max(1, Math.round(estTotalSeconds / 60));
+        const exactMinutes = isEmpty ? 0 : Math.max(1, Math.round(totalSeconds / 60));
+
+        return {
+          loopSeconds,
+          loopReps,
+          totalSeconds,
+          totalReps,
+          implicitRestTransitions,
+          hasImplicitRest,
+          isEstimated,
+          estTotalSeconds,
+          estMinutes,
+          exactMinutes,
+          hasReps
+        };
+      }
+
+      function saveCurrentSetup() {
+        safeWriteStorage(STORAGE_KEYS.CURRENT, {
+          workoutName: state.workoutName,
+          loops: state.loops,
+          items: state.items
+        });
+      }
+
+      function recordExercisePrevs(items) {
+        items.forEach((item) => {
+          const key = normalizeName(item.isRest ? 'rest' : item.name);
+          if (!key) return;
+          if (!item.isRest && item.mode === 'reps' && item.reps > 0) {
+            state.exercisePrev[key] = { mode: 'reps', reps: item.reps, duration: item.duration };
+          } else if (item.duration > 0) {
+            state.exercisePrev[key] = { mode: 'time', duration: item.duration, reps: item.reps };
+          }
+        });
+        safeWriteStorage(STORAGE_KEYS.EXERCISE_PREV, state.exercisePrev);
+      }
+
+      function saveNamedWorkout() {
+        let name = (state.workoutName || '').trim();
+        if (!name) {
+          // Auto-generate "Workout 1", "Workout 2", etc.
+          let n = 1;
+          const existingNames = new Set(state.savedWorkouts.map((w) => w.name.toLowerCase()));
+          while (existingNames.has(`workout ${n}`)) {
+            n += 1;
+          }
+          name = `Workout ${n}`;
+          state.workoutName = name;
+          el.inputWorkoutName.value = name;
+        }
+
+        const cleanItems = state.items.map((it) => ({
+          name: it.isRest ? 'Rest' : (it.name.trim() || 'Exercise'),
+          isRest: Boolean(it.isRest),
+          mode: it.isRest ? 'time' : it.mode,
+          duration: Number(it.duration) || 0,
+          reps: Number(it.reps) || 10
+        }));
+
+        const matchIdx = state.savedWorkouts.findIndex(
+          (w) => w.name.toLowerCase() === name.toLowerCase()
+        );
+
+        const entry = {
+          id: matchIdx >= 0 ? state.savedWorkouts[matchIdx].id : generateId(),
+          name,
+          loops: state.loops,
+          items: cleanItems,
+          updatedAt: Date.now()
+        };
+
+        if (matchIdx >= 0) {
+          state.savedWorkouts.splice(matchIdx, 1);
+        }
+        state.savedWorkouts.unshift(entry);
+
+        safeWriteStorage(STORAGE_KEYS.SAVED_WORKOUTS, state.savedWorkouts);
+        recordExercisePrevs(cleanItems);
+        saveCurrentSetup();
+        renderSavedWorkouts();
+        renderSetupList();
+        showSetupMessage(`Saved "${name}".`, 2500);
+      }
+
+      function saveRunToHistory() {
+        recordExercisePrevs(state.items);
+
+        const cleanItems = state.items.map((it) => ({
+          name: it.isRest ? 'Rest' : (it.name.trim() || 'Exercise'),
+          isRest: Boolean(it.isRest),
+          mode: it.isRest ? 'time' : it.mode,
+          duration: Number(it.duration) || 0,
+          reps: Number(it.reps) || 10
+        }));
+
+        const stats = computeStats(cleanItems, state.loops);
+        const snapshot = {
+          id: generateId(),
+          timestamp: Date.now(),
+          workoutName: (state.workoutName || '').trim(),
+          loops: state.loops,
+          totalSeconds: stats.totalSeconds,
+          totalReps: stats.totalReps,
+          hasReps: stats.hasReps,
+          items: cleanItems
+        };
+
+        state.history = [snapshot, ...state.history].slice(0, 8);
+        safeWriteStorage(STORAGE_KEYS.HISTORY, state.history);
+      }
+
+      function getPrevHintText(item) {
+        const key = normalizeName(item.isRest ? 'rest' : item.name);
+        const prev = state.exercisePrev[key];
+        if (!prev) return null;
+
+        if (item.isRest) {
+          if (prev.duration > 0 && prev.duration !== item.duration) {
+            return { text: `prev ${formatTime(prev.duration)}`, prev };
+          }
+          return null;
+        }
+
+        if (prev.mode === 'reps' && prev.reps > 0) {
+          if (item.mode !== 'reps' || item.reps !== prev.reps) {
+            return { text: `prev ${prev.reps} reps`, prev };
+          }
+        } else if (prev.duration > 0) {
+          if (item.mode !== 'time' || item.duration !== prev.duration) {
+            return { text: `prev ${formatTime(prev.duration)}`, prev };
+          }
+        }
+        return null;
+      }
+
+      /* =====================================================================
+         RENDER: SCREEN 1 (SETUP)
+      ===================================================================== */
+      function loadBuiltinPreset(preset, showNotice = true) {
+        state.activePresetId = preset.id;
+        state.workoutName = preset.name;
+        el.inputWorkoutName.value = preset.name;
+        state.loops = preset.loops;
+        state.items = preset.items.map((it) => sanitizeItem({ ...it, id: generateId() }));
+        saveCurrentSetup();
+        renderBuiltinPresets();
+        renderSetupList();
+        updateTotalsDisplay();
+        if (showNotice) {
+          showSetupMessage(`Loaded preset "${preset.name}".`, 2000);
+        }
+      }
+
+      function renderBuiltinPresets() {
+        el.builtinPresetsList.innerHTML = '';
+
+        BUILTIN_PRESETS.forEach((preset) => {
+          const isActive = state.activePresetId === preset.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = preset.name;
+          btn.className =
+            'px-3 py-2 text-xs font-medium rounded border transition-colors ' +
+            (isActive
+              ? 'border-accent bg-accent-soft text-accent font-semibold'
+              : 'border-subtle text-muted hover:text-main hover:border-[var(--text)]');
+
+          btn.addEventListener('click', () => {
+            loadBuiltinPreset(preset, true);
+          });
+
+          el.builtinPresetsList.appendChild(btn);
+        });
+      }
+
+      function updateTotalsDisplay() {
+        const stats = computeStats(state.items, state.loops);
+        const loopWord = state.loops === 1 ? 'loop' : 'loops';
+
+        if (stats.isEstimated) {
+          const repsSuffix = stats.totalReps > 0 ? ` · ${stats.totalReps} REPS` : '';
+          el.summaryTotalLine.innerHTML =
+            `EST. TOTAL TIME: <span class="text-accent">~${stats.estMinutes} MIN</span>${repsSuffix}`;
+          const parts = [];
+          if (stats.totalSeconds > 0) parts.push(`${formatTime(stats.totalSeconds)} timed`);
+          if (stats.totalReps > 0) parts.push(`${stats.totalReps} reps (~4s/rep)`);
+          if (stats.hasImplicitRest) parts.push('(incl. 15–30s rest/set)');
+          el.summaryBreakdown.textContent = parts.join(' · ');
+        } else {
+          el.summaryTotalLine.innerHTML =
+            `TOTAL TIME: <span class="text-accent">${formatTime(stats.totalSeconds)} (${stats.exactMinutes} MIN)</span>`;
+          el.summaryBreakdown.textContent =
+            `1 loop: ${formatTime(stats.loopSeconds)} × ${state.loops} ${loopWord}`;
+        }
+
+        el.inputLoops.value = state.loops;
+      }
+
+      function renderSetupList() {
+        el.itemsList.innerHTML = '';
+
+        state.items.forEach((item, index) => {
+          const row = document.createElement('div');
+          row.className = 'py-2.5 flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-2.5';
+          row.dataset.id = item.id;
+
+          // Row Number
+          const numSpan = document.createElement('span');
+          numSpan.className = 'text-xs text-muted tabular-nums w-5 shrink-0 select-none';
+          numSpan.textContent = String(index + 1).padStart(2, '0');
+
+          // Name + Prev Hint Wrapper
+          const nameWrap = document.createElement('div');
+          nameWrap.className = 'flex-1 min-w-[120px] flex flex-col';
+
+          const prevHintBtn = document.createElement('button');
+          prevHintBtn.type = 'button';
+          prevHintBtn.className = 'text-left text-[11px] text-muted hover:text-accent transition-colors mt-0.5 tabular-nums';
+          prevHintBtn.title = 'Click to apply previous value';
+
+          function refreshPrevHint() {
+            const hint = getPrevHintText(item);
+            if (hint) {
+              prevHintBtn.textContent = hint.text;
+              prevHintBtn.classList.remove('hidden');
+            } else {
+              prevHintBtn.classList.add('hidden');
+            }
+          }
+
+          prevHintBtn.addEventListener('click', () => {
+            const hint = getPrevHintText(item);
+            if (!hint) return;
+            if (item.isRest) {
+              item.duration = hint.prev.duration;
+            } else if (hint.prev.mode === 'reps') {
+              item.mode = 'reps';
+              item.reps = hint.prev.reps;
+            } else {
+              item.mode = 'time';
+              item.duration = hint.prev.duration;
+            }
+            saveCurrentSetup();
+            renderSetupList();
+            updateTotalsDisplay();
+          });
+
+          if (item.isRest) {
+            const restLabel = document.createElement('div');
+            restLabel.className = 'text-sm py-1 text-muted italic font-medium select-none';
+            restLabel.textContent = 'REST';
+            nameWrap.appendChild(restLabel);
+          } else {
+            const nameInput = document.createElement('input');
+            nameInput.type = 'text';
+            nameInput.value = item.name;
+            nameInput.placeholder = 'Exercise name';
+            nameInput.className =
+              'w-full text-sm py-1 border-b border-transparent focus:border-[var(--border)] text-main font-medium';
+            nameInput.addEventListener('input', (e) => {
+              item.name = e.target.value;
+              saveCurrentSetup();
+              refreshPrevHint();
+            });
+            nameWrap.appendChild(nameInput);
+          }
+
+          nameWrap.appendChild(prevHintBtn);
+          refreshPrevHint();
+
+          // Mode Toggle (only for Exercises)
+          let modeToggleWrap = null;
+          if (!item.isRest) {
+            modeToggleWrap = document.createElement('div');
+            modeToggleWrap.className = 'inline-flex items-center border border-subtle rounded overflow-hidden text-[10px] font-semibold tracking-wider shrink-0';
+
+            const btnTime = document.createElement('button');
+            btnTime.type = 'button';
+            btnTime.textContent = 'TIME';
+            btnTime.className =
+              'px-2 py-1.5 transition-colors ' +
+              (item.mode === 'time' ? 'bg-accent text-white' : 'text-muted hover:text-main');
+
+            const btnReps = document.createElement('button');
+            btnReps.type = 'button';
+            btnReps.textContent = 'REPS';
+            btnReps.className =
+              'px-2 py-1.5 transition-colors ' +
+              (item.mode === 'reps' ? 'bg-accent text-white' : 'text-muted hover:text-main');
+
+            btnTime.addEventListener('click', () => {
+              if (item.mode !== 'time') {
+                item.mode = 'time';
+                if (!item.duration) item.duration = 45;
+                saveCurrentSetup();
+                renderSetupList();
+                updateTotalsDisplay();
+              }
+            });
+
+            btnReps.addEventListener('click', () => {
+              if (item.mode !== 'reps') {
+                item.mode = 'reps';
+                if (!item.reps) item.reps = 10;
+                saveCurrentSetup();
+                renderSetupList();
+                updateTotalsDisplay();
+              }
+            });
+
+            modeToggleWrap.appendChild(btnTime);
+            modeToggleWrap.appendChild(btnReps);
+          }
+
+          // Value Input (MM:SS or Reps)
+          const valueWrap = document.createElement('div');
+          valueWrap.className = 'flex items-center border border-subtle rounded px-1.5 py-1 bg-surface shrink-0';
+
+          if (!item.isRest && item.mode === 'reps') {
+            const repsInput = document.createElement('input');
+            repsInput.type = 'number';
+            repsInput.min = '1';
+            repsInput.max = '999';
+            repsInput.inputMode = 'numeric';
+            repsInput.value = String(item.reps || 10);
+            repsInput.className = 'w-11 text-center text-sm tabular-nums font-medium';
+            repsInput.setAttribute('aria-label', 'Reps');
+
+            const unitSpan = document.createElement('span');
+            unitSpan.className = 'text-muted text-[11px] pr-1 select-none';
+            unitSpan.textContent = 'reps';
+
+            repsInput.addEventListener('input', () => {
+              let r = parseInt(repsInput.value, 10);
+              if (isNaN(r) || r < 1) r = 1;
+              if (r > 999) r = 999;
+              item.reps = r;
+              saveCurrentSetup();
+              updateTotalsDisplay();
+              refreshPrevHint();
+            });
+            repsInput.addEventListener('blur', () => {
+              repsInput.value = String(item.reps || 1);
+            });
+            repsInput.addEventListener('focus', () => repsInput.select());
+
+            valueWrap.appendChild(repsInput);
+            valueWrap.appendChild(unitSpan);
+          } else {
+            const mins = Math.floor((item.duration || 0) / 60);
+            const secs = (item.duration || 0) % 60;
+
+            const minInput = document.createElement('input');
+            minInput.type = 'number';
+            minInput.min = '0';
+            minInput.max = '99';
+            minInput.inputMode = 'numeric';
+            minInput.value = String(mins).padStart(2, '0');
+            minInput.className = 'w-8 text-center text-sm tabular-nums';
+            minInput.setAttribute('aria-label', 'Minutes');
+
+            const colon = document.createElement('span');
+            colon.className = 'text-muted text-xs px-0.5 select-none';
+            colon.textContent = ':';
+
+            const secInput = document.createElement('input');
+            secInput.type = 'number';
+            secInput.min = '0';
+            secInput.max = '59';
+            secInput.inputMode = 'numeric';
+            secInput.value = String(secs).padStart(2, '0');
+            secInput.className = 'w-8 text-center text-sm tabular-nums';
+            secInput.setAttribute('aria-label', 'Seconds');
+
+            function syncDuration() {
+              let m = parseInt(minInput.value, 10);
+              let s = parseInt(secInput.value, 10);
+              if (isNaN(m) || m < 0) m = 0;
+              if (m > 99) m = 99;
+              if (isNaN(s) || s < 0) s = 0;
+              if (s > 59) s = 59;
+              item.duration = m * 60 + s;
+              saveCurrentSetup();
+              updateTotalsDisplay();
+              refreshPrevHint();
+            }
+
+            minInput.addEventListener('input', syncDuration);
+            secInput.addEventListener('input', syncDuration);
+            minInput.addEventListener('blur', () => {
+              minInput.value = String(Math.floor((item.duration || 0) / 60)).padStart(2, '0');
+            });
+            secInput.addEventListener('blur', () => {
+              secInput.value = String((item.duration || 0) % 60).padStart(2, '0');
+            });
+            minInput.addEventListener('focus', () => minInput.select());
+            secInput.addEventListener('focus', () => secInput.select());
+
+            valueWrap.appendChild(minInput);
+            valueWrap.appendChild(colon);
+            valueWrap.appendChild(secInput);
+          }
+
+          // Row Action Controls (↑ ↓ ×)
+          const actionsWrap = document.createElement('div');
+          actionsWrap.className = 'flex items-center gap-0.5 shrink-0';
+
+          const btnUp = document.createElement('button');
+          btnUp.type = 'button';
+          btnUp.textContent = '↑';
+          btnUp.title = 'Move up';
+          btnUp.disabled = index === 0;
+          btnUp.className =
+            'w-8 h-8 flex items-center justify-center text-xs rounded hover:bg-surface transition-colors ' +
+            (index === 0 ? 'text-muted opacity-30 cursor-not-allowed' : 'text-muted hover:text-main');
+          btnUp.addEventListener('click', () => {
+            if (index > 0) {
+              const temp = state.items[index - 1];
+              state.items[index - 1] = state.items[index];
+              state.items[index] = temp;
+              saveCurrentSetup();
+              renderSetupList();
+            }
+          });
+
+          const btnDown = document.createElement('button');
+          btnDown.type = 'button';
+          btnDown.textContent = '↓';
+          btnDown.title = 'Move down';
+          btnDown.disabled = index === state.items.length - 1;
+          btnDown.className =
+            'w-8 h-8 flex items-center justify-center text-xs rounded hover:bg-surface transition-colors ' +
+            (index === state.items.length - 1 ? 'text-muted opacity-30 cursor-not-allowed' : 'text-muted hover:text-main');
+          btnDown.addEventListener('click', () => {
+            if (index < state.items.length - 1) {
+              const temp = state.items[index + 1];
+              state.items[index + 1] = state.items[index];
+              state.items[index] = temp;
+              saveCurrentSetup();
+              renderSetupList();
+            }
+          });
+
+          const btnRemove = document.createElement('button');
+          btnRemove.type = 'button';
+          btnRemove.textContent = '×';
+          btnRemove.title = 'Remove row';
+          btnRemove.className =
+            'w-8 h-8 flex items-center justify-center text-sm rounded text-muted hover:text-accent hover:bg-surface transition-colors';
+          btnRemove.addEventListener('click', () => {
+            state.items.splice(index, 1);
+            if (state.items.length === 0) {
+              state.items.push({ id: generateId(), name: '', isRest: false, mode: 'time', duration: 45, reps: 10 });
+            }
+            saveCurrentSetup();
+            renderSetupList();
+            updateTotalsDisplay();
+          });
+
+          actionsWrap.appendChild(btnUp);
+          actionsWrap.appendChild(btnDown);
+          actionsWrap.appendChild(btnRemove);
+
+          row.appendChild(numSpan);
+          row.appendChild(nameWrap);
+          if (modeToggleWrap) row.appendChild(modeToggleWrap);
+          row.appendChild(valueWrap);
+          row.appendChild(actionsWrap);
+
+          el.itemsList.appendChild(row);
+        });
+      }
+
+      function renderSavedWorkouts() {
+        el.savedWorkoutsList.innerHTML = '';
+        el.savedWorkoutsCount.textContent =
+          state.savedWorkouts.length > 0 ? `${state.savedWorkouts.length} saved` : '';
+
+        if (state.savedWorkouts.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'text-muted text-xs';
+          empty.textContent = 'No saved workouts yet. Enter a name above and click [SAVE WORKOUT].';
+          el.savedWorkoutsList.appendChild(empty);
+          return;
+        }
+
+        state.savedWorkouts.forEach((workout) => {
+          const stats = computeStats(workout.items, workout.loops);
+          const totalText = stats.isEstimated
+            ? `~${stats.estMinutes} min${stats.totalReps > 0 ? ` (${stats.totalReps} reps)` : ''}`
+            : `${formatTime(stats.totalSeconds)} (${stats.exactMinutes} min)`;
+
+          const card = document.createElement('div');
+          card.className =
+            'p-3 border border-subtle rounded bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-2.5';
+
+          const info = document.createElement('div');
+          info.className = 'min-w-0 flex-1';
+
+          const title = document.createElement('div');
+          title.className = 'font-semibold text-main truncate';
+          title.textContent = workout.name;
+
+          const meta = document.createElement('div');
+          meta.className = 'mt-0.5 text-muted tabular-nums';
+          meta.textContent = `${workout.items.length} steps · ${workout.loops} ${workout.loops === 1 ? 'loop' : 'loops'} · ${totalText}`;
+
+          info.appendChild(title);
+          info.appendChild(meta);
+
+          const btns = document.createElement('div');
+          btns.className = 'flex items-center gap-2 shrink-0';
+
+          const loadBtn = document.createElement('button');
+          loadBtn.type = 'button';
+          loadBtn.textContent = '[LOAD]';
+          loadBtn.className =
+            'px-2.5 py-1.5 text-[11px] font-semibold tracking-wider uppercase border border-subtle rounded hover:border-[var(--text)] hover:text-main text-muted transition-colors';
+          loadBtn.addEventListener('click', () => {
+            state.activePresetId = null;
+            state.workoutName = workout.name;
+            el.inputWorkoutName.value = workout.name;
+            state.loops = Math.max(1, Number(workout.loops) || 1);
+            state.items = workout.items.map((it) => sanitizeItem({ ...it, id: generateId() }));
+            saveCurrentSetup();
+            showSetupMessage(`Loaded "${workout.name}".`, 2000);
+            renderBuiltinPresets();
+            renderSetupList();
+            updateTotalsDisplay();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.textContent = '[DEL]';
+          delBtn.className =
+            'px-2.5 py-1.5 text-[11px] font-semibold tracking-wider uppercase border border-subtle rounded hover:border-accent hover:text-accent text-muted transition-colors';
+          delBtn.addEventListener('click', () => {
+            state.savedWorkouts = state.savedWorkouts.filter((w) => w.id !== workout.id);
+            safeWriteStorage(STORAGE_KEYS.SAVED_WORKOUTS, state.savedWorkouts);
+            renderSavedWorkouts();
+          });
+
+          btns.appendChild(loadBtn);
+          btns.appendChild(delBtn);
+
+          card.appendChild(info);
+          card.appendChild(btns);
+          el.savedWorkoutsList.appendChild(card);
+        });
+      }
+
+      function renderPreviousValues() {
+        el.previousValuesList.innerHTML = '';
+
+        if (!state.history || state.history.length === 0) {
+          el.btnClearHistory.classList.add('hidden');
+          const empty = document.createElement('div');
+          empty.className = 'text-muted text-xs';
+          empty.textContent = 'No recent runs yet. Start a workout to record it here.';
+          el.previousValuesList.appendChild(empty);
+          return;
+        }
+
+        el.btnClearHistory.classList.remove('hidden');
+
+        state.history.forEach((entry, idx) => {
+          const card = document.createElement('div');
+          card.className =
+            'p-3 border border-subtle rounded bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-2.5';
+
+          const info = document.createElement('div');
+          info.className = 'min-w-0 flex-1';
+
+          const stats = computeStats(entry.items, entry.loops);
+          const totalText = stats.isEstimated
+            ? `~${stats.estMinutes} min`
+            : formatTime(stats.totalSeconds);
+
+          const meta = document.createElement('div');
+          meta.className = 'flex flex-wrap items-center gap-x-2.5 gap-y-0.5 tabular-nums';
+          const badge = idx === 0 ? 'LAST RUN' : formatTimestamp(entry.timestamp);
+          const namePart = entry.workoutName ? `<span class="text-main font-semibold">${entry.workoutName}</span>` : '';
+          meta.innerHTML = `
+            <span class="text-[10px] uppercase tracking-wider ${idx === 0 ? 'text-accent font-semibold' : 'text-muted'}">${badge}</span>
+            ${namePart}
+            <span class="font-semibold text-main">${totalText}</span>
+            <span class="text-muted">${entry.loops} ${entry.loops === 1 ? 'loop' : 'loops'}</span>
+          `;
+
+          const summary = document.createElement('div');
+          summary.className = 'mt-1 text-muted truncate';
+          summary.textContent = entry.items
+            .map((it) =>
+              !it.isRest && it.mode === 'reps'
+                ? `${it.name} ${it.reps} reps`
+                : `${it.name} ${formatTime(it.duration)}`
+            )
+            .join(' · ');
+
+          info.appendChild(meta);
+          info.appendChild(summary);
+
+          const loadBtn = document.createElement('button');
+          loadBtn.type = 'button';
+          loadBtn.textContent = '[LOAD]';
+          loadBtn.className =
+            'px-2.5 py-1.5 text-[11px] font-semibold tracking-wider uppercase border border-subtle rounded hover:border-[var(--text)] hover:text-main text-muted transition-colors shrink-0 self-start sm:self-center';
+          loadBtn.addEventListener('click', () => {
+            state.activePresetId = null;
+            state.workoutName = entry.workoutName || '';
+            el.inputWorkoutName.value = state.workoutName;
+            state.loops = Math.max(1, Number(entry.loops) || 1);
+            state.items = entry.items.map((it) => sanitizeItem({ ...it, id: generateId() }));
+            saveCurrentSetup();
+            showSetupMessage('');
+            renderBuiltinPresets();
+            renderSetupList();
+            updateTotalsDisplay();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+
+          card.appendChild(info);
+          card.appendChild(loadBtn);
+          el.previousValuesList.appendChild(card);
+        });
+      }
+
+      /* =====================================================================
+         SCREEN 2: ACTIVE WORKOUT ENGINE
+      ===================================================================== */
+      function buildFlattenedSteps() {
+        const steps = [];
+        for (let loop = 1; loop <= state.loops; loop++) {
+          state.items.forEach((item, idx) => {
+            const isReps = !item.isRest && item.mode === 'reps';
+            if (isReps && (Number(item.reps) || 0) > 0) {
+              steps.push({
+                loop,
+                itemIndex: idx,
+                name: item.name.trim() || `Exercise ${idx + 1}`,
+                isRest: false,
+                mode: 'reps',
+                duration: 0,
+                reps: Number(item.reps)
+              });
+            } else if (!isReps && (Number(item.duration) || 0) > 0) {
+              steps.push({
+                loop,
+                itemIndex: idx,
+                name: item.isRest ? 'REST' : (item.name.trim() || `Exercise ${idx + 1}`),
+                isRest: Boolean(item.isRest),
+                mode: 'time',
+                duration: Number(item.duration),
+                reps: 0
+              });
+            }
+          });
+        }
+        return steps;
+      }
+
+      function switchScreen(target) {
+        state.screen = target;
+        if (target === 'active') {
+          el.screenSetup.classList.add('hidden');
+          el.screenActive.classList.remove('hidden');
+          el.screenActive.classList.add('flex');
+        } else {
+          el.screenActive.classList.add('hidden');
+          el.screenActive.classList.remove('flex');
+          el.screenSetup.classList.remove('hidden');
+        }
+      }
+
+      function startWorkout() {
+        showSetupMessage('');
+        const steps = buildFlattenedSteps();
+
+        if (steps.length === 0) {
+          showSetupMessage('Add at least one exercise or rest with a timer > 00:00 or reps > 0.');
+          return;
+        }
+
+        initAudio();
+        saveCurrentSetup();
+        saveRunToHistory();
+        renderPreviousValues();
+
+        runner.steps = steps;
+        runner.currentIndex = 0;
+        runner.remainingMs = steps[0].mode === 'time' ? steps[0].duration * 1000 : 0;
+        runner.stepElapsedMs = 0;
+        runner.totalElapsedMs = 0;
+        runner.lastTickTime = performance.now();
+        runner.isPaused = false;
+        runner.isDone = false;
+        runner.lastBeepSecond = null;
+
+        // Reset Screen 2 UI
+        el.activeWorkoutTitle.textContent = (state.workoutName || '').trim() || 'WORKOUT';
+        el.activeHero.classList.remove('hidden');
+        el.activeDoneBanner.classList.add('hidden');
+        el.activeControlsRunning.classList.remove('hidden');
+        el.activeControlsDone.classList.add('hidden');
+        el.activePausedBadge.classList.add('hidden');
+        el.btnPauseResume.textContent = '[PAUSE]';
+
+        switchScreen('active');
+        renderActiveSequence();
+        updateActiveDisplay();
+        scrollActiveRowIntoView();
+
+        clearInterval(runner.intervalId);
+        runner.intervalId = setInterval(tick, 100);
+      }
+
+      function tick() {
+        if (runner.isPaused || runner.isDone) return;
+
+        const now = performance.now();
+        const delta = now - runner.lastTickTime;
+        runner.lastTickTime = now;
+
+        runner.totalElapsedMs += delta;
+
+        const step = runner.steps[runner.currentIndex];
+        if (!step) return;
+
+        if (step.mode === 'reps') {
+          runner.stepElapsedMs += delta;
+          updateActiveDisplay();
+        } else {
+          runner.remainingMs -= delta;
+
+          const ceilSec = Math.ceil(runner.remainingMs / 1000);
+          if (ceilSec >= 1 && ceilSec <= 3 && runner.lastBeepSecond !== ceilSec) {
+            runner.lastBeepSecond = ceilSec;
+            playCountdownTick();
+          }
+
+          if (runner.remainingMs <= 0) {
+            advanceStep();
+          } else {
+            updateActiveDisplay();
+          }
+        }
+      }
+
+      function advanceStep() {
+        runner.currentIndex += 1;
+        runner.lastBeepSecond = null;
+        runner.stepElapsedMs = 0;
+
+        if (runner.currentIndex >= runner.steps.length) {
+          finishWorkout();
+          return;
+        }
+
+        const nextStep = runner.steps[runner.currentIndex];
+        runner.remainingMs = nextStep.mode === 'time' ? nextStep.duration * 1000 : 0;
+        runner.lastTickTime = performance.now();
+
+        playTransitionBeep();
+        renderActiveSequence();
+        updateActiveDisplay();
+        scrollActiveRowIntoView();
+      }
+
+      function finishWorkout() {
+        clearInterval(runner.intervalId);
+        runner.intervalId = null;
+        runner.isDone = true;
+        runner.remainingMs = 0;
+
+        playCompletionChime();
+
+        el.activeHero.classList.add('hidden');
+        el.activeDoneBanner.classList.remove('hidden');
+        el.doneSummaryText.textContent = `ELAPSED ${formatTime(runner.totalElapsedMs / 1000)}`;
+
+        el.activeControlsRunning.classList.add('hidden');
+        el.activeControlsDone.classList.remove('hidden');
+
+        el.activeLoopIndicator.textContent = `LOOP ${state.loops} OF ${state.loops}`;
+        el.activeStepProgress.textContent = `STEP ${runner.steps.length} / ${runner.steps.length}`;
+        el.activeElapsedTotal.textContent = formatTime(runner.totalElapsedMs / 1000);
+
+        renderActiveSequence();
+      }
+
+      function togglePause() {
+        if (runner.isDone || state.screen !== 'active') return;
+        runner.isPaused = !runner.isPaused;
+        if (!runner.isPaused) {
+          runner.lastTickTime = performance.now();
+          el.btnPauseResume.textContent = '[PAUSE]';
+          el.activePausedBadge.classList.add('hidden');
+        } else {
+          el.btnPauseResume.textContent = '[RESUME]';
+          el.activePausedBadge.classList.remove('hidden');
+        }
+      }
+
+      function stopWorkout() {
+        clearInterval(runner.intervalId);
+        runner.intervalId = null;
+        runner.isPaused = false;
+        runner.isDone = false;
+        switchScreen('setup');
+      }
+
+      function updateActiveDisplay() {
+        if (runner.isDone) return;
+        const step = runner.steps[runner.currentIndex];
+        if (!step) return;
+
+        el.activeLoopIndicator.textContent = `LOOP ${step.loop} OF ${state.loops}`;
+        el.activeStepProgress.textContent = `STEP ${runner.currentIndex + 1} / ${runner.steps.length}`;
+        el.activeElapsedTotal.textContent = formatTime(runner.totalElapsedMs / 1000);
+
+        el.activeStepLabel.textContent = step.isRest ? 'REST' : (step.mode === 'reps' ? 'REPS' : 'EXERCISE');
+        el.activeStepName.textContent = step.name;
+
+        const activeRowLive = document.getElementById('active-row-live-value');
+
+        if (step.mode === 'reps') {
+          el.activeStepReadout.textContent = `${step.reps} REPS`;
+          el.activeRepsElapsed.textContent = `elapsed ${formatTime(runner.stepElapsedMs / 1000)}`;
+          el.activeRepsElapsed.classList.remove('hidden');
+          el.activeRepsAction.classList.remove('hidden');
+          if (activeRowLive) {
+            activeRowLive.textContent = `${step.reps} reps`;
+          }
+        } else {
+          const formatted = formatCountdown(runner.remainingMs);
+          el.activeStepReadout.textContent = formatted;
+          el.activeRepsElapsed.classList.add('hidden');
+          el.activeRepsAction.classList.add('hidden');
+          if (activeRowLive) {
+            activeRowLive.textContent = formatted;
+          }
+        }
+      }
+
+      function renderActiveSequence() {
+        el.activeSequenceList.innerHTML = '';
+        let lastLoopRendered = 0;
+
+        runner.steps.forEach((step, idx) => {
+          if (step.loop !== lastLoopRendered) {
+            lastLoopRendered = step.loop;
+            const divider = document.createElement('div');
+            divider.className = 'pt-3 pb-1.5 text-[11px] uppercase tracking-widest text-muted select-none';
+            divider.textContent = `--- LOOP ${step.loop} ---`;
+            el.activeSequenceList.appendChild(divider);
+          }
+
+          const isFinished = runner.isDone || idx < runner.currentIndex;
+          const isCurrent = !runner.isDone && idx === runner.currentIndex;
+
+          const row = document.createElement('div');
+          row.className =
+            'flex items-center justify-between gap-3 px-2.5 py-2 rounded transition-colors ' +
+            (isCurrent
+              ? 'bg-accent-soft text-main font-semibold'
+              : isFinished
+                ? 'text-done'
+                : 'text-main');
+
+          if (isCurrent) {
+            row.id = 'active-step-row';
+          }
+
+          const left = document.createElement('div');
+          left.className = 'flex items-center gap-2 min-w-0';
+
+          const marker = document.createElement('span');
+          marker.className = 'w-4 shrink-0 text-center ' + (isCurrent ? 'text-accent font-bold' : 'text-muted');
+          marker.textContent = isCurrent ? '>' : isFinished ? '✓' : '·';
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className =
+            'truncate ' +
+            (isFinished ? 'line-through' : '') +
+            (step.isRest && !isCurrent ? ' italic' : '');
+          nameSpan.textContent = step.name;
+
+          left.appendChild(marker);
+          left.appendChild(nameSpan);
+
+          const right = document.createElement('div');
+          right.className = 'flex items-center gap-2.5 shrink-0 tabular-nums';
+
+          const staticValue = step.mode === 'reps' ? `${step.reps} reps` : formatTime(step.duration);
+
+          if (isFinished) {
+            const doneTag = document.createElement('span');
+            doneTag.className = 'text-[10px] uppercase tracking-wider text-done';
+            doneTag.textContent = 'DONE';
+            right.appendChild(doneTag);
+
+            const val = document.createElement('span');
+            val.className = 'text-done line-through';
+            val.textContent = staticValue;
+            right.appendChild(val);
+          } else if (isCurrent) {
+            const liveVal = document.createElement('span');
+            liveVal.id = 'active-row-live-value';
+            liveVal.className = 'text-accent font-bold';
+            liveVal.textContent = step.mode === 'reps' ? `${step.reps} reps` : formatCountdown(runner.remainingMs);
+            right.appendChild(liveVal);
+          } else {
+            const val = document.createElement('span');
+            val.className = 'text-muted';
+            val.textContent = staticValue;
+            right.appendChild(val);
+          }
+
+          row.appendChild(left);
+          row.appendChild(right);
+          el.activeSequenceList.appendChild(row);
+        });
+      }
+
+      function scrollActiveRowIntoView() {
+        const activeRow = document.getElementById('active-step-row');
+        if (activeRow) {
+          activeRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      /* =====================================================================
+         EVENT LISTENERS
+      ===================================================================== */
+      function handleThemeToggle() {
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      }
+
+      function handleSoundToggle() {
+        state.soundEnabled = !state.soundEnabled;
+        updateSoundButtons();
+        if (state.soundEnabled) {
+          playCountdownTick();
+        }
+      }
+
+      el.btnThemeToggleSetup.addEventListener('click', handleThemeToggle);
+      el.btnThemeToggleActive.addEventListener('click', handleThemeToggle);
+      el.btnSoundToggleSetup.addEventListener('click', handleSoundToggle);
+      el.btnSoundToggleActive.addEventListener('click', handleSoundToggle);
+
+      el.inputWorkoutName.addEventListener('input', (e) => {
+        state.workoutName = e.target.value;
+        saveCurrentSetup();
+      });
+
+      el.btnSaveWorkout.addEventListener('click', saveNamedWorkout);
+
+      el.btnAddExercise.addEventListener('click', () => {
+        showSetupMessage('');
+        state.items.push({ id: generateId(), name: '', isRest: false, mode: 'time', duration: 45, reps: 10 });
+        saveCurrentSetup();
+        renderSetupList();
+        updateTotalsDisplay();
+        const inputs = el.itemsList.querySelectorAll('input[type="text"]');
+        if (inputs.length > 0) inputs[inputs.length - 1].focus();
+      });
+
+      el.btnAddRest.addEventListener('click', () => {
+        showSetupMessage('');
+        const prevRest = state.exercisePrev['rest'];
+        const restDur = prevRest && prevRest.duration > 0 ? prevRest.duration : 15;
+        state.items.push({
+          id: generateId(),
+          name: 'Rest',
+          isRest: true,
+          mode: 'time',
+          duration: restDur,
+          reps: 10
+        });
+        saveCurrentSetup();
+        renderSetupList();
+        updateTotalsDisplay();
+      });
+
+      el.btnLoopsDec.addEventListener('click', () => {
+        if (state.loops > 1) {
+          state.loops -= 1;
+          saveCurrentSetup();
+          updateTotalsDisplay();
+        }
+      });
+
+      el.btnLoopsInc.addEventListener('click', () => {
+        if (state.loops < 99) {
+          state.loops += 1;
+          saveCurrentSetup();
+          updateTotalsDisplay();
+        }
+      });
+
+      el.inputLoops.addEventListener('input', () => {
+        let val = parseInt(el.inputLoops.value, 10);
+        if (isNaN(val) || val < 1) val = 1;
+        if (val > 99) val = 99;
+        state.loops = val;
+        saveCurrentSetup();
+        updateTotalsDisplay();
+      });
+
+      el.btnReset.addEventListener('click', () => {
+        showSetupMessage('');
+        const activePreset =
+          BUILTIN_PRESETS.find((p) => p.id === state.activePresetId) || BUILTIN_PRESETS[0];
+        loadBuiltinPreset(activePreset, false);
+      });
+
+      el.btnStart.addEventListener('click', startWorkout);
+
+      el.btnClearHistory.addEventListener('click', () => {
+        state.history = [];
+        state.exercisePrev = {};
+        safeWriteStorage(STORAGE_KEYS.HISTORY, []);
+        safeWriteStorage(STORAGE_KEYS.EXERCISE_PREV, {});
+        renderPreviousValues();
+        renderSetupList();
+      });
+
+      el.btnDoneNext.addEventListener('click', () => {
+        if (state.screen === 'active' && !runner.isDone) {
+          advanceStep();
+        }
+      });
+
+      el.btnPauseResume.addEventListener('click', togglePause);
+      el.btnStop.addEventListener('click', stopWorkout);
+      el.btnBackToSetup.addEventListener('click', stopWorkout);
+
+      // Keyboard shortcuts on Screen 2: Space = Pause/Resume, Enter = Done -> Next (for REPS)
+      document.addEventListener('keydown', (e) => {
+        if (state.screen !== 'active' || runner.isDone) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          togglePause();
+        } else if (e.code === 'Enter') {
+          const step = runner.steps[runner.currentIndex];
+          if (step && step.mode === 'reps') {
+            e.preventDefault();
+            advanceStep();
+          }
+        }
+      });
+
+      /* =====================================================================
+         INITIALIZATION
+      ===================================================================== */
+      function init() {
+        const savedTheme = safeReadStorage(STORAGE_KEYS.THEME, 'dark');
+        applyTheme(savedTheme);
+
+        const savedSound = safeReadStorage(STORAGE_KEYS.SOUND, true);
+        state.soundEnabled = Boolean(savedSound);
+        updateSoundButtons();
+
+        state.savedWorkouts = safeReadStorage(STORAGE_KEYS.SAVED_WORKOUTS, []);
+        state.history = safeReadStorage(STORAGE_KEYS.HISTORY, []);
+        state.exercisePrev = safeReadStorage(STORAGE_KEYS.EXERCISE_PREV, {});
+
+        const savedCurrent = safeReadStorage(STORAGE_KEYS.CURRENT, null);
+        if (savedCurrent && Array.isArray(savedCurrent.items) && savedCurrent.items.length > 0) {
+          state.workoutName = String(savedCurrent.workoutName || '');
+          state.loops = Math.max(1, Number(savedCurrent.loops) || 1);
+          state.items = savedCurrent.items.map((it) => sanitizeItem(it));
+          const matchedPreset = BUILTIN_PRESETS.find(
+            (p) => p.name.toLowerCase() === state.workoutName.trim().toLowerCase()
+          );
+          state.activePresetId = matchedPreset ? matchedPreset.id : null;
+        } else {
+          const defaultPreset = BUILTIN_PRESETS[0];
+          state.activePresetId = defaultPreset.id;
+          state.workoutName = defaultPreset.name;
+          state.loops = defaultPreset.loops;
+          state.items = defaultPreset.items.map((it) => sanitizeItem({ ...it, id: generateId() }));
+        }
+
+        el.inputWorkoutName.value = state.workoutName;
+
+        renderBuiltinPresets();
+        renderSetupList();
+        updateTotalsDisplay();
+        renderSavedWorkouts();
+        renderPreviousValues();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
