@@ -1,39 +1,47 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WORKOUT TIMER</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Workout Timer">
   <link rel="apple-touch-icon" href="D45F8D1B-E379-4681-BF8C-6C5077314133.jpeg">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <meta name="theme-color" content="#111111" id="meta-theme-color">
+  <title>Workout Timer</title>
   <style>
+    /* =====================================================================
+       THEME PALETTES (MONOCHROME MINIMALIST)
+    ===================================================================== */
     :root,
     [data-theme="dark"] {
-      --bg: #121212;
-      --surface: #181818;
-      --text: #F2F2F2;
-      --muted: #666666;
-      --done: #555555;
-      --border: #2A2A2A;
-      --accent: #FF5500;
-      --accent-soft: rgba(255, 85, 0, 0.12);
+      --bg: #111111;
+      --surface: #1A1A1A;
+      --border: #2E2E2E;
+      --text: #F0F0F0;
+      --muted: #888888;
+      --btn-bg: #F0F0F0;
+      --btn-hover: #D8D8D8;
+      --btn-text: #111111;
+      --btn-soft: rgba(240, 240, 240, 0.08);
     }
 
     [data-theme="light"] {
-      --bg: #F6F6F4;
-      --surface: #FFFFFF;
-      --text: #141414;
-      --muted: #767676;
-      --done: #9A9A9A;
-      --border: #DEDED8;
-      --accent: #E04800;
-      --accent-soft: rgba(224, 72, 0, 0.08);
+      --bg: #FAFAFA;
+      --surface: #F2F2F2;
+      --border: #D8D8D8;
+      --text: #111111;
+      --muted: #666666;
+      --btn-bg: #111111;
+      --btn-hover: #2E2E2E;
+      --btn-text: #FFFFFF;
+      --btn-soft: rgba(17, 17, 17, 0.07);
     }
 
-    * {
+    /* =====================================================================
+       BASE & TYPOGRAPHY
+    ===================================================================== */
+    *, *::before, *::after {
       box-sizing: border-box;
     }
 
@@ -42,30 +50,60 @@
       padding: 0;
       background-color: var(--bg);
       color: var(--text);
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 17px;
+      line-height: 1.45;
       -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
       transition: background-color 0.15s ease, color 0.15s ease;
     }
 
-    /* Utility classes bound to CSS variables */
-    .bg-app { background-color: var(--bg); }
-    .bg-surface { background-color: var(--surface); }
-    .text-main { color: var(--text); }
-    .text-muted { color: var(--muted); }
-    .text-done { color: var(--done); }
-    .border-subtle { border-color: var(--border); }
-    .text-accent { color: var(--accent); }
-    .bg-accent { background-color: var(--accent); }
-    .bg-accent-soft { background-color: var(--accent-soft); }
-    .border-accent { border-color: var(--accent); }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
 
-    /* Clean inputs */
+    .container {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 18px 16px 36px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =====================================================================
+       INPUTS & BUTTONS
+    ===================================================================== */
     input[type="text"],
     input[type="number"] {
-      background: transparent;
+      background: var(--surface);
       color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
       font-family: inherit;
+      font-size: 16px;
+      line-height: 1.2;
       outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      border-color: var(--btn-bg);
     }
 
     input[type="number"]::-webkit-inner-spin-button,
@@ -77,313 +115,944 @@
       -moz-appearance: textfield;
     }
 
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
+    button {
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      border-radius: 6px;
+      min-height: 44px;
+      padding: 10px 14px;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      user-select: none;
     }
 
-    /* Custom subtle scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    button:active {
+      opacity: 0.82;
     }
-    ::-webkit-scrollbar-track {
-      background: var(--bg);
+
+    button:disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
     }
-    ::-webkit-scrollbar-thumb {
-      background: var(--border);
-      border-radius: 3px;
+
+    .btn-primary {
+      background-color: var(--btn-bg);
+      color: var(--btn-text);
+      border: 1px solid var(--btn-bg);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--btn-hover);
+      border-color: var(--btn-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--surface);
+      color: var(--btn-bg);
+      border: 1px solid var(--btn-bg);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--btn-soft);
+    }
+
+    .btn-subtle {
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-subtle:hover:not(:disabled) {
+      border-color: var(--btn-bg);
+      color: var(--btn-bg);
+    }
+
+    .btn-sm {
+      min-height: 40px;
+      padding: 6px 11px;
+      font-size: 13px;
+    }
+
+    /* =====================================================================
+       HEADER
+    ===================================================================== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-title {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* =====================================================================
+       SECTIONS & HEADINGS
+    ===================================================================== */
+    .section-block {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-block-first {
+      margin-top: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* =====================================================================
+       PRESETS
+    ===================================================================== */
+    .preset-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* =====================================================================
+       INLINE MESSAGE BANNER
+    ===================================================================== */
+    .msg-banner {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border: 1px solid var(--btn-bg);
+      background-color: var(--btn-soft);
+      color: var(--text);
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 400;
+    }
+
+    /* =====================================================================
+       WARM UP & COOL DOWN ROWS
+    ===================================================================== */
+    .phase-row-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .phase-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .phase-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .phase-name {
+      font-weight: 400;
+      font-size: 16px;
+    }
+
+    .phase-row.is-off .phase-name,
+    .phase-row.is-off .time-box {
+      opacity: 0.45;
+    }
+
+    /* =====================================================================
+       EXERCISE & REST ROWS
+    ===================================================================== */
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--border);
+    }
+
+    .item-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .item-num {
+      font-size: 13px;
+      color: var(--muted);
+      width: 24px;
+      flex-shrink: 0;
+    }
+
+    .item-name-input {
+      flex: 1 1 160px;
+      min-width: 130px;
+      min-height: 44px;
+      padding: 8px 10px;
+      font-weight: 400;
+    }
+
+    .item-rest-label {
+      flex: 1 1 160px;
+      min-width: 130px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      font-style: italic;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--btn-bg);
+      border-radius: 6px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .mode-switch button {
+      min-height: 42px;
+      padding: 6px 10px;
+      font-size: 12px;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: var(--btn-bg);
+    }
+
+    .mode-switch button.active {
+      background-color: var(--btn-bg);
+      color: var(--btn-text);
+    }
+
+    .time-box,
+    .reps-box {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0 6px;
+      min-height: 44px;
+      flex-shrink: 0;
+    }
+
+    .time-box input {
+      width: 40px;
+      border: none;
+      background: transparent;
+      text-align: center;
+      padding: 8px 2px;
+      font-weight: 400;
+      font-size: 16px;
+    }
+
+    .time-colon {
+      color: var(--muted);
+      font-weight: 400;
+      padding: 0 1px;
+    }
+
+    .reps-box input {
+      width: 50px;
+      border: none;
+      background: transparent;
+      text-align: center;
+      padding: 8px 2px;
+      font-weight: 400;
+      font-size: 16px;
+    }
+
+    .time-colon {
+      color: var(--muted);
+      font-weight: 700;
+      padding: 0 1px;
+    }
+
+    .reps-box input {
+      width: 50px;
+      border: none;
+      background: transparent;
+      text-align: center;
+      padding: 8px 2px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .reps-unit {
+      font-size: 13px;
+      color: var(--muted);
+      padding-right: 4px;
+    }
+
+    .row-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    .row-icon-btn {
+      min-width: 40px;
+      min-height: 44px;
+      padding: 0;
+      font-size: 16px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .row-icon-btn:hover:not(:disabled) {
+      border-color: var(--btn-bg);
+      color: var(--btn-bg);
+    }
+
+    .add-row-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* =====================================================================
+       LOOPS & ESTIMATE BAR
+    ===================================================================== */
+    .summary-bar {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .loops-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--btn-bg);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .stepper button {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: var(--btn-bg);
+      font-size: 20px;
+    }
+
+    .stepper button:hover {
+      background: var(--btn-soft);
+    }
+
+    .stepper input {
+      width: 54px;
+      min-height: 44px;
+      border: none;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-radius: 0;
+      text-align: center;
+      font-weight: 400;
+      font-size: 17px;
+    }
+
+    .est-time {
+      font-size: 1.15rem;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+    }
+
+    .est-time-val {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .est-time {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .est-time-val {
+      color: var(--btn-bg);
+    }
+
+    /* =====================================================================
+       PRIMARY ACTION ROW
+    ===================================================================== */
+    .primary-actions {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 10px;
+    }
+
+    .primary-actions button {
+      min-height: 52px;
+      font-size: 16px;
+      text-transform: uppercase;
+    }
+
+    /* =====================================================================
+       SAVED WORKOUTS & RECENT RUNS
+    ===================================================================== */
+    .save-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .save-bar input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+    }
+
+    .save-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .save-actions button {
+      flex: 1 1 160px;
+    }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .list-card {
+      padding: 12px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .list-card-info {
+      min-width: 0;
+      flex: 1 1 180px;
+    }
+
+    .list-card-title {
+      font-weight: 400;
+      font-size: 15px;
+      word-break: break-word;
+    }
+
+    .list-card-meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .list-card-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .empty-note {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* =====================================================================
+       SCREEN 2: ACTIVE WORKOUT
+    ===================================================================== */
+    #screen-active {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .active-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .active-meta-bar strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .active-hero {
+      padding: 24px 8px 26px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .phase-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background-color: var(--btn-soft);
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    /* 30% larger current exercise name */
+    .active-exercise-name {
+      font-size: clamp(2.1rem, 8vw, 3.6rem);
+      font-weight: 500;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      margin: 0;
+      word-break: break-word;
+    }
+
+    /* 30% larger main countdown / rep readout / 3-2-1 digits */
+    .active-big-readout {
+      font-size: clamp(4.4rem, 18vw, 7.8rem);
+      font-weight: 500;
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      margin-top: 14px;
+    }
+
+    .active-sub-readout {
+      margin-top: 10px;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    .active-hero-actions {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-done-large {
+      min-height: 54px;
+      padding: 12px 28px;
+      font-size: 17px;
+      text-transform: uppercase;
+    }
+
+    .paused-banner {
+      margin-top: 14px;
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .done-hero {
+      padding: 32px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .done-title {
+      font-size: clamp(1.8rem, 7vw, 2.8rem);
+      font-weight: 500;
+      color: var(--text);
+      margin: 0 0 8px;
+    }
+
+    .done-elapsed {
+      font-size: 1.25rem;
+      font-weight: 400;
+    }
+
+    .done-hero {
+      padding: 32px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .done-title {
+      font-size: clamp(1.8rem, 7vw, 2.8rem);
+      font-weight: 700;
+      color: var(--btn-bg);
+      margin: 0 0 8px;
+    }
+
+    .done-elapsed {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    /* Sequence list */
+    .sequence-wrap {
+      flex: 1;
+      overflow-y: auto;
+      max-height: 40vh;
+      padding: 10px 0;
+      margin: 6px 0;
+    }
+
+    .seq-group-header {
+      padding: 12px 4px 6px;
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .seq-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 10px;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+
+    .seq-row.is-active {
+      background-color: var(--btn-soft);
+      font-weight: 500;
+    }
+
+    .seq-row.is-done {
+      opacity: 0.35;
+      text-decoration: line-through;
+    }
+
+    .seq-row-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .seq-marker {
+      width: 16px;
+      text-align: center;
+      flex-shrink: 0;
+      color: var(--text);
+      font-weight: 400;
+    }
+
+    .seq-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 10px;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+
+    .seq-row.is-active {
+      background-color: var(--btn-soft);
+      font-weight: 700;
+    }
+
+    .seq-row.is-done {
+      opacity: 0.35;
+      text-decoration: line-through;
+    }
+
+    .seq-row-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .seq-marker {
+      width: 16px;
+      text-align: center;
+      flex-shrink: 0;
+      color: var(--btn-bg);
+      font-weight: 700;
+    }
+
+    .seq-row.is-done .seq-marker,
+    .seq-row.is-upcoming .seq-marker {
+      color: var(--muted);
+    }
+
+    .seq-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .seq-val {
+      flex-shrink: 0;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    .seq-row.is-active .seq-val {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .active-controls {
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .active-controls button {
+      min-height: 52px;
+      font-size: 16px;
+      text-transform: uppercase;
+    }
+
+    .done-controls {
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .done-controls button {
+      min-height: 52px;
+      font-size: 15px;
+      text-transform: uppercase;
     }
   </style>
 </head>
-<body class="bg-app text-main min-h-screen flex flex-col">
-
-  <!-- Main Centered Container -->
-  <div class="w-full max-w-2xl mx-auto px-4 sm:px-6 py-5 sm:py-8 flex-1 flex flex-col">
+<body>
+  <div class="container">
 
     <!-- ==================== SCREEN 1: SETUP ==================== -->
-    <section id="screen-setup" class="flex flex-col flex-1">
-
-      <!-- Top Header -->
-      <header class="flex items-center justify-between gap-3 pb-4 border-b border-subtle">
-        <h1 class="text-base sm:text-lg font-bold tracking-wider uppercase">WORKOUT TIMER</h1>
-        <div class="flex items-center gap-2 shrink-0">
-          <button
-            id="btn-sound-toggle-setup"
-            type="button"
-            class="text-xs text-muted hover:text-main px-2.5 py-1.5 border border-subtle rounded transition-colors"
-            aria-label="Toggle sound"
-          >
-            [SOUND: ON]
-          </button>
-          <button
-            id="btn-theme-toggle-setup"
-            type="button"
-            class="text-xs text-muted hover:text-main px-2.5 py-1.5 border border-subtle rounded transition-colors"
-            aria-label="Toggle Light or Dark theme"
-          >
-            [LIGHT]
-          </button>
-        </div>
+    <section id="screen-setup">
+      <header class="topbar">
+        <h1 class="topbar-title">WORKOUT TIMER v1.1</h1>
+        <button id="btn-theme-setup" type="button" class="btn-secondary btn-sm" aria-label="Toggle Light or Dark theme">
+          [LIGHT]
+        </button>
       </header>
 
-      <!-- Built-In Permanent Presets -->
-      <div class="mt-4 pb-4 border-b border-subtle">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-[11px] uppercase tracking-wider text-muted font-semibold">BUILT-IN PRESETS</h2>
-          <span class="text-[10px] uppercase tracking-wider text-muted">PERMANENT</span>
+      <!-- Built-In Presets (Editable & Persistent) -->
+      <div class="section-block-first">
+        <div class="section-header">
+          <h2 class="section-label">PRESETS</h2>
+          <button id="btn-restore-preset" type="button" class="btn-subtle btn-sm hidden">
+            [RESTORE DEFAULT]
+          </button>
         </div>
-        <div id="builtin-presets-list" class="flex flex-wrap gap-2">
-          <!-- Preset buttons rendered dynamically -->
-        </div>
+        <div id="preset-list" class="preset-grid"></div>
       </div>
 
-      <!-- Workout Name & Save Bar -->
-      <div class="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-        <input
-          id="input-workout-name"
-          type="text"
-          placeholder="Workout name (optional)"
-          class="flex-1 text-sm px-3 py-2.5 border border-subtle rounded bg-surface focus:border-[var(--text)] transition-colors"
-          aria-label="Workout name"
-        />
-        <button
-          id="btn-save-workout"
-          type="button"
-          class="px-4 py-2.5 text-xs font-semibold tracking-wider uppercase border border-subtle rounded hover:border-[var(--text)] hover:text-main text-muted transition-colors shrink-0"
-        >
-          [SAVE WORKOUT]
-        </button>
-      </div>
+      <!-- Inline Message -->
+      <div id="setup-message" class="msg-banner hidden"></div>
 
-      <!-- Inline Validation / Confirmation Message -->
-      <div id="setup-message" class="hidden mt-3 text-xs text-accent border border-accent bg-accent-soft px-3 py-2 rounded"></div>
+      <!-- Warm Up & Cool Down -->
+      <div class="phase-row-group">
+        <div id="row-warmup" class="phase-row">
+          <div class="phase-row-left">
+            <button id="btn-toggle-warmup" type="button" class="btn-primary btn-sm">ON</button>
+            <span class="phase-name">Warm Up</span>
+          </div>
+          <div class="time-box">
+            <input id="warmup-min" type="number" min="0" max="99" inputmode="numeric" aria-label="Warm Up minutes" />
+            <span class="time-colon">:</span>
+            <input id="warmup-sec" type="number" min="0" max="59" inputmode="numeric" aria-label="Warm Up seconds" />
+          </div>
+        </div>
+
+        <div id="row-cooldown" class="phase-row">
+          <div class="phase-row-left">
+            <button id="btn-toggle-cooldown" type="button" class="btn-primary btn-sm">ON</button>
+            <span class="phase-name">Cool Down</span>
+          </div>
+          <div class="time-box">
+            <input id="cooldown-min" type="number" min="0" max="99" inputmode="numeric" aria-label="Cool Down minutes" />
+            <span class="time-colon">:</span>
+            <input id="cooldown-sec" type="number" min="0" max="59" inputmode="numeric" aria-label="Cool Down seconds" />
+          </div>
+        </div>
+      </div>
 
       <!-- Exercise & Rest List -->
-      <div class="mt-5">
-        <div class="flex items-center justify-between text-[11px] uppercase tracking-wider text-muted pb-2 border-b border-subtle">
-          <span># &nbsp;STEP</span>
-          <span>MODE / TARGET &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+      <div style="margin-top: 16px;">
+        <div class="section-header">
+          <h2 class="section-label">EXERCISES</h2>
         </div>
-
-        <div id="items-list" class="divide-y divide-[var(--border)]">
-          <!-- Rows rendered dynamically -->
-        </div>
-
-        <!-- Add Row Controls -->
-        <div class="mt-3 flex flex-wrap gap-2">
-          <button
-            id="btn-add-exercise"
-            type="button"
-            class="px-3.5 py-2.5 text-xs font-medium border border-subtle rounded hover:border-[var(--text)] transition-colors"
-          >
-            [+ ADD EXERCISE]
-          </button>
-          <button
-            id="btn-add-rest"
-            type="button"
-            class="px-3.5 py-2.5 text-xs font-medium border border-subtle rounded hover:border-[var(--text)] text-muted hover:text-main transition-colors"
-          >
-            [+ ADD REST]
-          </button>
+        <div id="items-list" class="items-list"></div>
+        <div class="add-row-controls">
+          <button id="btn-add-exercise" type="button" class="btn-secondary btn-sm">[+ ADD EXERCISE]</button>
+          <button id="btn-add-rest" type="button" class="btn-subtle btn-sm">[+ ADD REST]</button>
         </div>
       </div>
 
-      <!-- Loops & Total Summary -->
-      <div class="mt-6 pt-4 border-t border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <span class="text-xs uppercase tracking-wider text-muted">LOOPS</span>
-          <div class="inline-flex items-center border border-subtle rounded overflow-hidden">
-            <button
-              id="btn-loops-dec"
-              type="button"
-              class="px-3 py-2 text-sm hover:bg-surface active:opacity-70 transition-colors"
-              aria-label="Decrease loops"
-            >−</button>
-            <input
-              id="input-loops"
-              type="number"
-              min="1"
-              max="99"
-              inputmode="numeric"
-              value="3"
-              class="w-12 text-center text-sm font-semibold tabular-nums py-2 border-x border-subtle"
-              aria-label="Number of loops"
-            />
-            <button
-              id="btn-loops-inc"
-              type="button"
-              class="px-3 py-2 text-sm hover:bg-surface active:opacity-70 transition-colors"
-              aria-label="Increase loops"
-            >+</button>
+      <!-- Loops & Conservative Time Estimate -->
+      <div class="summary-bar">
+        <div class="loops-control">
+          <span class="section-label">LOOPS</span>
+          <div class="stepper">
+            <button id="btn-loops-dec" type="button" aria-label="Decrease loops">&minus;</button>
+            <input id="input-loops" type="number" min="1" max="99" inputmode="numeric" value="3" aria-label="Number of loops" />
+            <button id="btn-loops-inc" type="button" aria-label="Increase loops">+</button>
           </div>
         </div>
+        <div class="est-time tabular-nums">
+          EST. TIME: <span id="est-time-display" class="est-time-val">~20 mins</span>
+        </div>
+      </div>
 
-        <div class="text-left sm:text-right">
-          <div id="summary-total-line" class="text-sm sm:text-base font-bold tabular-nums text-main">
-            TOTAL TIME: <span class="text-accent">00:00</span>
+      <!-- Primary Actions -->
+      <div class="primary-actions">
+        <button id="btn-reset" type="button" class="btn-secondary">[RESET]</button>
+        <button id="btn-start" type="button" class="btn-primary">[START] &rarr;</button>
+      </div>
+
+      <!-- Saved Workouts -->
+      <div class="section-block">
+        <div class="section-header">
+          <h2 class="section-label">SAVED WORKOUTS</h2>
+        </div>
+        <div class="save-bar">
+          <input id="input-workout-name" type="text" placeholder="Workout name..." aria-label="Workout name" />
+          <div class="save-actions">
+            <button id="btn-save-workout" type="button" class="btn-primary btn-sm">[SAVE AS NEW]</button>
+            <button id="btn-save-preset" type="button" class="btn-secondary btn-sm">[SAVE CHANGES TO PRESET]</button>
           </div>
-          <div id="summary-breakdown" class="text-[11px] text-muted tabular-nums mt-0.5">
-            1 loop: 00:00 × 1 loop
-          </div>
         </div>
+        <div id="saved-workouts-list" class="card-list"></div>
       </div>
 
-      <!-- Primary Action Buttons -->
-      <div class="mt-5 grid grid-cols-3 gap-3">
-        <button
-          id="btn-reset"
-          type="button"
-          class="col-span-1 py-3.5 px-4 text-xs sm:text-sm font-semibold tracking-wider uppercase border border-subtle rounded text-muted hover:text-main hover:border-[var(--text)] transition-colors"
-        >
-          [RESET]
-        </button>
-        <button
-          id="btn-start"
-          type="button"
-          class="col-span-2 py-3.5 px-4 text-xs sm:text-sm font-bold tracking-wider uppercase rounded bg-accent text-white hover:opacity-90 active:opacity-80 transition-opacity"
-        >
-          [START] &rarr;
-        </button>
+      <!-- Recent Runs -->
+      <div class="section-block">
+        <div class="section-header">
+          <h2 class="section-label">RECENT RUNS</h2>
+          <button id="btn-clear-runs" type="button" class="btn-secondary btn-sm hidden">[CLEAR]</button>
+        </div>
+        <div id="recent-runs-list" class="card-list"></div>
       </div>
-
-      <!-- Saved Workouts Panel -->
-      <div id="saved-workouts-section" class="mt-8 pt-5 border-t border-subtle">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-xs uppercase tracking-wider text-muted font-semibold">SAVED WORKOUTS</h2>
-          <span id="saved-workouts-count" class="text-[11px] text-muted tabular-nums"></span>
-        </div>
-        <div id="saved-workouts-list" class="space-y-2.5 text-xs">
-          <!-- Saved workouts rendered dynamically -->
-        </div>
-      </div>
-
-      <!-- Previous Values / Recent Runs Panel -->
-      <div id="previous-values-section" class="mt-7 pt-5 border-t border-subtle">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-xs uppercase tracking-wider text-muted font-semibold">PREVIOUS VALUES / RECENT RUNS</h2>
-          <button
-            id="btn-clear-history"
-            type="button"
-            class="text-[11px] text-muted hover:text-accent underline underline-offset-2 transition-colors hidden"
-          >
-            [CLEAR HISTORY]
-          </button>
-        </div>
-        <div id="previous-values-list" class="space-y-2.5 text-xs">
-          <!-- History items rendered dynamically -->
-        </div>
-      </div>
-
     </section>
 
     <!-- ==================== SCREEN 2: ACTIVE WORKOUT ==================== -->
-    <section id="screen-active" class="hidden flex-col flex-1">
-
-      <!-- Top Status Bar -->
-      <header class="pb-3 border-b border-subtle space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <div id="active-workout-title" class="text-xs sm:text-sm font-bold uppercase tracking-wider truncate">
-            WORKOUT
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button
-              id="btn-sound-toggle-active"
-              type="button"
-              class="text-[11px] text-muted hover:text-main px-2 py-1 border border-subtle rounded transition-colors"
-            >
-              [SOUND: ON]
-            </button>
-            <button
-              id="btn-theme-toggle-active"
-              type="button"
-              class="text-[11px] text-muted hover:text-main px-2 py-1 border border-subtle rounded transition-colors"
-            >
-              [LIGHT]
-            </button>
-          </div>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs tabular-nums text-muted">
-          <div class="flex items-center gap-3">
-            <span id="active-loop-indicator" class="text-main font-semibold">LOOP 1 OF 3</span>
-            <span id="active-step-progress">STEP 1 / 12</span>
-          </div>
-          <span>ELAPSED <span id="active-elapsed-total" class="text-main font-semibold">00:00</span></span>
-        </div>
+    <section id="screen-active" class="hidden">
+      <header class="topbar">
+        <h1 id="active-workout-title" class="topbar-title">WORKOUT</h1>
+        <button id="btn-theme-active" type="button" class="btn-secondary btn-sm" aria-label="Toggle Light or Dark theme">
+          [LIGHT]
+        </button>
       </header>
 
-      <!-- Large Distance-Readable Current Step Readout -->
-      <div id="active-hero" class="py-6 sm:py-8 border-b border-subtle text-center">
-        <div id="active-step-label" class="text-xs uppercase tracking-widest text-muted mb-1">
-          EXERCISE
+      <div class="active-meta-bar tabular-nums">
+        <div>
+          <strong id="active-loop-info">LOOP 1 / 3</strong>
+          &nbsp;&middot;&nbsp;
+          <span id="active-step-info">STEP 1 / 10</span>
         </div>
-        <div id="active-step-name" class="text-xl sm:text-2xl font-bold tracking-tight truncate px-2">
-          Push-ups
-        </div>
-        <div id="active-step-readout" class="mt-2 text-5xl sm:text-7xl font-bold tabular-nums tracking-tight text-accent leading-none">
-          12 REPS
-        </div>
-        <div id="active-reps-elapsed" class="hidden mt-2.5 text-xs text-muted tabular-nums">
-          elapsed 00:00
-        </div>
-        <div id="active-reps-action" class="hidden mt-5">
-          <button
-            id="btn-done-next"
-            type="button"
-            class="px-6 py-3 text-xs sm:text-sm font-bold tracking-wider uppercase rounded bg-accent text-white hover:opacity-90 active:opacity-80 transition-opacity"
-          >
-            [DONE &rarr; NEXT]
-          </button>
-          <div class="mt-1.5 text-[10px] uppercase tracking-wider text-muted">PRESS ENTER</div>
-        </div>
-        <div id="active-paused-badge" class="hidden mt-3 text-xs uppercase tracking-widest text-muted">
-          — PAUSED (SPACE TO RESUME) —
-        </div>
+        <div>ELAPSED <strong id="active-elapsed">00:00</strong></div>
       </div>
 
-      <!-- Completion Banner (shown when workout finishes) -->
-      <div id="active-done-banner" class="hidden py-6 sm:py-8 border-b border-subtle text-center">
-        <div class="text-xs uppercase tracking-widest text-accent font-semibold mb-2">WORKOUT COMPLETE</div>
-        <div id="done-summary-text" class="text-2xl sm:text-3xl font-bold tabular-nums">
-          ELAPSED 00:00
+      <!-- Active Step Hero -->
+      <div id="active-hero" class="active-hero">
+        <div id="active-phase-badge" class="phase-badge">GET READY</div>
+        <h2 id="active-step-name" class="active-exercise-name">Warm Up</h2>
+        <div id="active-big-readout" class="active-big-readout tabular-nums">3</div>
+        <div id="active-sub-readout" class="active-sub-readout tabular-nums hidden">elapsed 00:00</div>
+
+        <div class="active-hero-actions">
+          <button id="btn-skip-countdown" type="button" class="btn-secondary btn-sm hidden">[SKIP 3-2-1]</button>
+          <button id="btn-done-next" type="button" class="btn-primary btn-done-large hidden">[DONE &rarr; NEXT]</button>
+          <button id="btn-skip-timed" type="button" class="btn-secondary btn-sm hidden">[NEXT &rarr;]</button>
         </div>
+
+        <div id="active-paused-banner" class="paused-banner hidden">&mdash; PAUSED &mdash;</div>
       </div>
 
-      <!-- Text-Based Sequence List -->
-      <div id="active-sequence-container" class="flex-1 overflow-y-auto py-4 my-2 max-h-[42vh] sm:max-h-[46vh]">
-        <div id="active-sequence-list" class="space-y-1 text-sm tabular-nums">
-          <!-- Full loop sequence rendered dynamically -->
-        </div>
+      <!-- Completion Hero -->
+      <div id="done-hero" class="done-hero hidden">
+        <h2 class="done-title">WORKOUT COMPLETE</h2>
+        <div id="done-elapsed" class="done-elapsed tabular-nums">ELAPSED 00:00</div>
       </div>
 
-      <!-- Active Workout Controls -->
-      <div id="active-controls-running" class="pt-4 border-t border-subtle grid grid-cols-3 gap-3 mt-auto">
-        <button
-          id="btn-stop"
-          type="button"
-          class="col-span-1 py-3.5 px-4 text-xs sm:text-sm font-semibold tracking-wider uppercase border border-subtle rounded text-muted hover:text-main hover:border-[var(--text)] transition-colors"
-        >
-          [STOP]
-        </button>
-        <button
-          id="btn-pause-resume"
-          type="button"
-          class="col-span-2 py-3.5 px-4 text-xs sm:text-sm font-bold tracking-wider uppercase rounded border border-subtle text-main hover:border-[var(--text)] transition-colors"
-        >
-          [PAUSE]
-        </button>
+      <!-- Full Step List -->
+      <div class="sequence-wrap">
+        <div id="active-sequence-list" class="tabular-nums"></div>
+      </div>
+
+      <!-- Running Controls -->
+      <div id="active-controls" class="active-controls">
+        <button id="btn-stop" type="button" class="btn-secondary">[STOP]</button>
+        <button id="btn-pause" type="button" class="btn-primary">[PAUSE]</button>
       </div>
 
       <!-- Done Controls -->
-      <div id="active-controls-done" class="hidden pt-4 border-t border-subtle mt-auto">
-        <button
-          id="btn-back-to-setup"
-          type="button"
-          class="w-full py-3.5 px-4 text-xs sm:text-sm font-bold tracking-wider uppercase rounded bg-accent text-white hover:opacity-90 active:opacity-80 transition-opacity"
-        >
-          &larr; [BACK TO SETUP]
-        </button>
+      <div id="done-controls" class="done-controls hidden">
+        <button id="btn-back-setup" type="button" class="btn-secondary">[BACK TO SETUP]</button>
+        <button id="btn-restart" type="button" class="btn-primary">[RESTART]</button>
       </div>
-
     </section>
 
   </div>
@@ -393,32 +1062,35 @@
       'use strict';
 
       /* =====================================================================
-         CONSTANTS & STORAGE KEYS
+         STORAGE KEYS & BUILT-IN PRESETS (STANDARDIZED SPELLINGS)
       ===================================================================== */
       const STORAGE_KEYS = {
-        CURRENT: 'wt_current_v2',
-        SAVED_WORKOUTS: 'wt_saved_workouts_v1',
-        HISTORY: 'wt_history_v2',
-        EXERCISE_PREV: 'wt_exercise_prev_v2',
-        THEME: 'wt_theme_v1',
-        SOUND: 'wt_sound_v1'
+        THEME: 'wt_v11_theme',
+        CURRENT: 'wt_v11_current',
+        PRESET_OVERRIDES: 'wt_v11_preset_overrides',
+        SAVED_WORKOUTS: 'wt_v11_saved_workouts',
+        RECENT_RUNS: 'wt_v11_recent_runs'
       };
 
-      const BUILTIN_PRESETS = [
+      const DEFAULT_PRESETS = [
         {
           id: 'preset_full_body_emom',
           name: 'Full Body EMOM',
           loops: 3,
+          warmUpEnabled: true,
+          warmUpDuration: 120,
+          coolDownEnabled: true,
+          coolDownDuration: 120,
           items: [
-            { name: 'Pull ups', isRest: false, mode: 'time', duration: 45, reps: 10 },
+            { name: 'Pull-Ups', isRest: false, mode: 'time', duration: 45, reps: 10 },
             { name: 'Rest', isRest: true, mode: 'time', duration: 15, reps: 10 },
             { name: 'Swings', isRest: false, mode: 'time', duration: 45, reps: 10 },
             { name: 'Rest', isRest: true, mode: 'time', duration: 15, reps: 10 },
-            { name: 'Press', isRest: false, mode: 'time', duration: 45, reps: 10 },
+            { name: 'Overhead Press', isRest: false, mode: 'time', duration: 45, reps: 10 },
             { name: 'Rest', isRest: true, mode: 'time', duration: 15, reps: 10 },
             { name: 'Squats', isRest: false, mode: 'time', duration: 45, reps: 10 },
             { name: 'Rest', isRest: true, mode: 'time', duration: 15, reps: 10 },
-            { name: 'Pushups', isRest: false, mode: 'time', duration: 45, reps: 10 },
+            { name: 'Push-Ups', isRest: false, mode: 'time', duration: 45, reps: 10 },
             { name: 'Rest', isRest: true, mode: 'time', duration: 75, reps: 10 }
           ]
         },
@@ -426,37 +1098,49 @@
           id: 'preset_upper_block',
           name: 'Upper Block',
           loops: 3,
+          warmUpEnabled: true,
+          warmUpDuration: 120,
+          coolDownEnabled: true,
+          coolDownDuration: 120,
           items: [
-            { name: 'Pull Ups', isRest: false, mode: 'reps', duration: 45, reps: 10 },
+            { name: 'Pull-Ups', isRest: false, mode: 'reps', duration: 45, reps: 8 },
             { name: 'Rows', isRest: false, mode: 'reps', duration: 45, reps: 10 },
             { name: 'Dips', isRest: false, mode: 'reps', duration: 45, reps: 10 },
-            { name: 'Press', isRest: false, mode: 'reps', duration: 45, reps: 10 },
-            { name: 'Planks - front, side & back', isRest: false, mode: 'time', duration: 90, reps: 10 }
+            { name: 'Overhead Press', isRest: false, mode: 'reps', duration: 45, reps: 10 },
+            { name: 'Planks (Front, Side, Back)', isRest: false, mode: 'time', duration: 60, reps: 10 }
           ]
         },
         {
           id: 'preset_lower_block',
           name: 'Lower Block',
           loops: 3,
+          warmUpEnabled: true,
+          warmUpDuration: 120,
+          coolDownEnabled: true,
+          coolDownDuration: 120,
           items: [
             { name: 'Pistol Squats', isRest: false, mode: 'reps', duration: 45, reps: 8 },
-            { name: 'OL Deadlifts', isRest: false, mode: 'reps', duration: 45, reps: 10 },
+            { name: 'One-Leg Deadlifts', isRest: false, mode: 'reps', duration: 45, reps: 10 },
             { name: 'Nordic Curls', isRest: false, mode: 'reps', duration: 45, reps: 8 },
-            { name: 'Nordic Extensions', isRest: false, mode: 'reps', duration: 45, reps: 8 },
-            { name: 'Bananas - front, side & back', isRest: false, mode: 'time', duration: 90, reps: 10 }
+            { name: 'Nordic Extensions', isRest: false, mode: 'reps', duration: 45, reps: 10 },
+            { name: 'Bananas (Front, Side, Back)', isRest: false, mode: 'time', duration: 60, reps: 10 }
           ]
         },
         {
           id: 'preset_posterior_pull',
           name: 'Posterior Pull',
           loops: 3,
+          warmUpEnabled: true,
+          warmUpDuration: 120,
+          coolDownEnabled: true,
+          coolDownDuration: 120,
           items: [
-            { name: 'Pull Ups Bar', isRest: false, mode: 'reps', duration: 45, reps: 10 },
-            { name: 'Deadlifts One Leg', isRest: false, mode: 'reps', duration: 45, reps: 10 },
+            { name: 'Pull-Ups (Bar)', isRest: false, mode: 'reps', duration: 45, reps: 8 },
+            { name: 'One-Leg Deadlifts', isRest: false, mode: 'reps', duration: 45, reps: 10 },
             { name: 'Inverted Rows', isRest: false, mode: 'reps', duration: 45, reps: 10 },
-            { name: 'Hamstring walks', isRest: false, mode: 'reps', duration: 45, reps: 10 },
+            { name: 'Hamstring Walks', isRest: false, mode: 'reps', duration: 45, reps: 10 },
             { name: 'Face Pulls', isRest: false, mode: 'reps', duration: 45, reps: 12 },
-            { name: 'Biceps Curls', isRest: false, mode: 'reps', duration: 45, reps: 10 },
+            { name: 'Bicep Curls', isRest: false, mode: 'reps', duration: 45, reps: 12 },
             { name: 'Farmer Carry', isRest: false, mode: 'time', duration: 45, reps: 10 }
           ]
         },
@@ -464,164 +1148,211 @@
           id: 'preset_anterior_push',
           name: 'Anterior Push',
           loops: 3,
+          warmUpEnabled: true,
+          warmUpDuration: 120,
+          coolDownEnabled: true,
+          coolDownDuration: 120,
           items: [
-            { name: 'Dips Rings', isRest: false, mode: 'reps', duration: 45, reps: 10 },
-            { name: 'Squats Slow', isRest: false, mode: 'reps', duration: 45, reps: 10 },
-            { name: 'Overhead press', isRest: false, mode: 'reps', duration: 45, reps: 10 },
-            { name: 'Quads Nordics', isRest: false, mode: 'reps', duration: 45, reps: 8 },
-            { name: 'Push Ups', isRest: false, mode: 'reps', duration: 45, reps: 12 },
-            { name: 'Triceps Extn', isRest: false, mode: 'reps', duration: 45, reps: 10 },
-            { name: 'Standing Halos', isRest: false, mode: 'reps', duration: 45, reps: 10 }
+            { name: 'Dips (Rings)', isRest: false, mode: 'reps', duration: 45, reps: 10 },
+            { name: 'Slow Squats', isRest: false, mode: 'reps', duration: 45, reps: 10 },
+            { name: 'Overhead Press', isRest: false, mode: 'reps', duration: 45, reps: 10 },
+            { name: 'Nordic Extensions', isRest: false, mode: 'reps', duration: 45, reps: 10 },
+            { name: 'Push-Ups', isRest: false, mode: 'reps', duration: 45, reps: 12 },
+            { name: 'Tricep Extensions', isRest: false, mode: 'reps', duration: 45, reps: 12 },
+            { name: 'Standing Halos', isRest: false, mode: 'reps', duration: 45, reps: 12 }
           ]
         }
       ];
 
       /* =====================================================================
-         STATE
+         APPLICATION STATE
       ===================================================================== */
       let state = {
-        screen: 'setup', // 'setup' | 'active'
+        screen: 'setup',
         theme: 'dark',
-        soundEnabled: true,
-        activePresetId: BUILTIN_PRESETS[0].id,
-        workoutName: '',
+        activePresetId: DEFAULT_PRESETS[0].id,
+        workoutName: DEFAULT_PRESETS[0].name,
         loops: 3,
+        warmUpEnabled: true,
+        warmUpDuration: 120,
+        coolDownEnabled: true,
+        coolDownDuration: 120,
         items: [],
-        savedWorkouts: [], // [{ id, name, loops, items, updatedAt }]
-        history: [], // recent runs
-        exercisePrev: {} // { normalizedName: { mode: 'time'|'reps', duration, reps } }
+        presetOverrides: {},
+        savedWorkouts: [],
+        recentRuns: []
       };
 
-      // Active workout runtime state
       let runner = {
-        steps: [], // flattened list of { loop, itemIndex, name, isRest, mode, duration, reps }
+        steps: [],
         currentIndex: 0,
-        remainingMs: 0, // used for timed steps
-        stepElapsedMs: 0, // used for reps steps
+        inCountdown: false,
+        countdownMs: 0,
+        remainingMs: 0,
+        stepElapsedMs: 0,
         totalElapsedMs: 0,
-        lastTickTime: 0,
+        lastTick: 0,
         intervalId: null,
         isPaused: false,
-        isDone: false,
-        lastBeepSecond: null
+        isDone: false
       };
 
-      let audioCtx = null;
-      let messageTimer = null;
+      let msgTimeout = null;
+      let wakeLock = null;
+
+      async function requestWakeLock() {
+        try {
+          if ('wakeLock' in navigator && !wakeLock) {
+            wakeLock = await navigator.wakeLock.request('screen');
+            wakeLock.addEventListener('release', () => {
+              wakeLock = null;
+            });
+          }
+        } catch (e) {
+          // Ignore wake lock errors on unsupported browsers
+        }
+      }
+
+      async function releaseWakeLock() {
+        try {
+          if (wakeLock) {
+            await wakeLock.release();
+            wakeLock = null;
+          }
+        } catch (e) {
+          wakeLock = null;
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.screen === 'active' && !runner.isPaused && !runner.isDone) {
+          requestWakeLock();
+        }
+      });
 
       /* =====================================================================
          DOM REFERENCES
       ===================================================================== */
       const el = {
+        metaThemeColor: document.getElementById('meta-theme-color'),
         screenSetup: document.getElementById('screen-setup'),
         screenActive: document.getElementById('screen-active'),
-        btnThemeToggleSetup: document.getElementById('btn-theme-toggle-setup'),
-        btnSoundToggleSetup: document.getElementById('btn-sound-toggle-setup'),
-        builtinPresetsList: document.getElementById('builtin-presets-list'),
-        inputWorkoutName: document.getElementById('input-workout-name'),
-        btnSaveWorkout: document.getElementById('btn-save-workout'),
+        btnThemeSetup: document.getElementById('btn-theme-setup'),
+        btnThemeActive: document.getElementById('btn-theme-active'),
+        presetList: document.getElementById('preset-list'),
+        btnSavePreset: document.getElementById('btn-save-preset'),
+        btnRestorePreset: document.getElementById('btn-restore-preset'),
         setupMessage: document.getElementById('setup-message'),
+
+        rowWarmup: document.getElementById('row-warmup'),
+        btnToggleWarmup: document.getElementById('btn-toggle-warmup'),
+        warmupMin: document.getElementById('warmup-min'),
+        warmupSec: document.getElementById('warmup-sec'),
+
+        rowCooldown: document.getElementById('row-cooldown'),
+        btnToggleCooldown: document.getElementById('btn-toggle-cooldown'),
+        cooldownMin: document.getElementById('cooldown-min'),
+        cooldownSec: document.getElementById('cooldown-sec'),
+
         itemsList: document.getElementById('items-list'),
         btnAddExercise: document.getElementById('btn-add-exercise'),
         btnAddRest: document.getElementById('btn-add-rest'),
         btnLoopsDec: document.getElementById('btn-loops-dec'),
         btnLoopsInc: document.getElementById('btn-loops-inc'),
         inputLoops: document.getElementById('input-loops'),
-        summaryTotalLine: document.getElementById('summary-total-line'),
-        summaryBreakdown: document.getElementById('summary-breakdown'),
+        estTimeDisplay: document.getElementById('est-time-display'),
         btnReset: document.getElementById('btn-reset'),
         btnStart: document.getElementById('btn-start'),
-        savedWorkoutsCount: document.getElementById('saved-workouts-count'),
+
+        inputWorkoutName: document.getElementById('input-workout-name'),
+        btnSaveWorkout: document.getElementById('btn-save-workout'),
         savedWorkoutsList: document.getElementById('saved-workouts-list'),
-        btnClearHistory: document.getElementById('btn-clear-history'),
-        previousValuesList: document.getElementById('previous-values-list'),
+
+        btnClearRuns: document.getElementById('btn-clear-runs'),
+        recentRunsList: document.getElementById('recent-runs-list'),
 
         // Screen 2
         activeWorkoutTitle: document.getElementById('active-workout-title'),
-        btnSoundToggleActive: document.getElementById('btn-sound-toggle-active'),
-        btnThemeToggleActive: document.getElementById('btn-theme-toggle-active'),
-        activeLoopIndicator: document.getElementById('active-loop-indicator'),
-        activeStepProgress: document.getElementById('active-step-progress'),
-        activeElapsedTotal: document.getElementById('active-elapsed-total'),
+        activeLoopInfo: document.getElementById('active-loop-info'),
+        activeStepInfo: document.getElementById('active-step-info'),
+        activeElapsed: document.getElementById('active-elapsed'),
         activeHero: document.getElementById('active-hero'),
-        activeStepLabel: document.getElementById('active-step-label'),
+        activePhaseBadge: document.getElementById('active-phase-badge'),
         activeStepName: document.getElementById('active-step-name'),
-        activeStepReadout: document.getElementById('active-step-readout'),
-        activeRepsElapsed: document.getElementById('active-reps-elapsed'),
-        activeRepsAction: document.getElementById('active-reps-action'),
+        activeBigReadout: document.getElementById('active-big-readout'),
+        activeSubReadout: document.getElementById('active-sub-readout'),
+        btnSkipCountdown: document.getElementById('btn-skip-countdown'),
         btnDoneNext: document.getElementById('btn-done-next'),
-        activePausedBadge: document.getElementById('active-paused-badge'),
-        activeDoneBanner: document.getElementById('active-done-banner'),
-        doneSummaryText: document.getElementById('done-summary-text'),
+        btnSkipTimed: document.getElementById('btn-skip-timed'),
+        activePausedBanner: document.getElementById('active-paused-banner'),
+        doneHero: document.getElementById('done-hero'),
+        doneElapsed: document.getElementById('done-elapsed'),
         activeSequenceList: document.getElementById('active-sequence-list'),
-        activeControlsRunning: document.getElementById('active-controls-running'),
-        activeControlsDone: document.getElementById('active-controls-done'),
+        activeControls: document.getElementById('active-controls'),
+        doneControls: document.getElementById('done-controls'),
         btnStop: document.getElementById('btn-stop'),
-        btnPauseResume: document.getElementById('btn-pause-resume'),
-        btnBackToSetup: document.getElementById('btn-back-to-setup')
+        btnPause: document.getElementById('btn-pause'),
+        btnBackSetup: document.getElementById('btn-back-setup'),
+        btnRestart: document.getElementById('btn-restart')
       };
 
       /* =====================================================================
          UTILITIES
       ===================================================================== */
-      function generateId() {
+      function uid() {
         return 'id_' + Math.random().toString(36).slice(2, 9);
       }
 
-      function formatTime(totalSeconds) {
+      function formatMMSS(totalSeconds) {
         const clamped = Math.max(0, Math.floor(totalSeconds));
-        const mins = Math.floor(clamped / 60);
-        const secs = clamped % 60;
-        return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+        const m = Math.floor(clamped / 60);
+        const s = clamped % 60;
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
       }
 
-      function formatCountdown(ms) {
-        return formatTime(Math.ceil(Math.max(0, ms) / 1000));
+      function formatCountdownMMSS(ms) {
+        return formatMMSS(Math.ceil(Math.max(0, ms) / 1000));
       }
 
-      function formatTimestamp(ts) {
+      function formatDate(ts) {
         try {
           const d = new Date(ts);
           return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) +
             ' ' +
             d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-        } catch (err) {
+        } catch (e) {
           return '';
         }
       }
 
-      function normalizeName(name) {
-        return (name || '').trim().toLowerCase();
-      }
-
-      function safeReadStorage(key, fallback) {
+      function readStorage(key, fallback) {
         try {
           const raw = localStorage.getItem(key);
           return raw ? JSON.parse(raw) : fallback;
-        } catch (err) {
+        } catch (e) {
           return fallback;
         }
       }
 
-      function safeWriteStorage(key, value) {
+      function writeStorage(key, val) {
         try {
-          localStorage.setItem(key, JSON.stringify(value));
-        } catch (err) {
-          // Ignore storage quota / privacy errors
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {
+          // Ignore storage errors
         }
       }
 
-      function showSetupMessage(msg, autoHideMs = 0) {
-        clearTimeout(messageTimer);
-        if (!msg) {
+      function showMessage(text, autoHideMs = 2400) {
+        clearTimeout(msgTimeout);
+        if (!text) {
           el.setupMessage.classList.add('hidden');
           el.setupMessage.textContent = '';
           return;
         }
-        el.setupMessage.textContent = msg;
+        el.setupMessage.textContent = text;
         el.setupMessage.classList.remove('hidden');
         if (autoHideMs > 0) {
-          messageTimer = setTimeout(() => {
+          msgTimeout = setTimeout(() => {
             el.setupMessage.classList.add('hidden');
             el.setupMessage.textContent = '';
           }, autoHideMs);
@@ -632,7 +1363,7 @@
         const isRest = Boolean(raw.isRest);
         const mode = isRest ? 'time' : (raw.mode === 'reps' ? 'reps' : 'time');
         return {
-          id: raw.id || generateId(),
+          id: raw.id || uid(),
           name: isRest ? 'Rest' : String(raw.name ?? ''),
           isRest,
           mode,
@@ -642,608 +1373,495 @@
       }
 
       /* =====================================================================
-         WEB AUDIO API (QUARTZ-STYLE BEEPS)
-      ===================================================================== */
-      function initAudio() {
-        try {
-          if (!audioCtx) {
-            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-            if (AudioContextClass) {
-              audioCtx = new AudioContextClass();
-            }
-          }
-          if (audioCtx && audioCtx.state === 'suspended') {
-            audioCtx.resume();
-          }
-        } catch (err) {
-          // Audio not supported
-        }
-      }
-
-      function playTone(freq, durationSec, volume = 0.12, type = 'sine', delaySec = 0) {
-        if (!state.soundEnabled) return;
-        try {
-          initAudio();
-          if (!audioCtx) return;
-
-          const now = audioCtx.currentTime + delaySec;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, now);
-
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(volume, now + 0.008);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
-
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-
-          osc.start(now);
-          osc.stop(now + durationSec + 0.02);
-        } catch (err) {
-          // Ignore audio errors
-        }
-      }
-
-      function playCountdownTick() {
-        playTone(880, 0.06, 0.09, 'sine');
-      }
-
-      function playTransitionBeep() {
-        playTone(1320, 0.14, 0.14, 'triangle');
-      }
-
-      function playCompletionChime() {
-        playTone(880, 0.12, 0.12, 'sine', 0);
-        playTone(1174.66, 0.12, 0.12, 'sine', 0.14);
-        playTone(1760, 0.35, 0.15, 'sine', 0.28);
-      }
-
-      /* =====================================================================
-         THEME & SOUND
+         THEME
       ===================================================================== */
       function applyTheme(theme) {
         state.theme = theme === 'light' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', state.theme);
         const label = state.theme === 'dark' ? '[LIGHT]' : '[DARK]';
-        el.btnThemeToggleSetup.textContent = label;
-        el.btnThemeToggleActive.textContent = label;
-        safeWriteStorage(STORAGE_KEYS.THEME, state.theme);
-      }
-
-      function updateSoundButtons() {
-        const label = state.soundEnabled ? '[SOUND: ON]' : '[SOUND: OFF]';
-        el.btnSoundToggleSetup.textContent = label;
-        el.btnSoundToggleActive.textContent = label;
-        safeWriteStorage(STORAGE_KEYS.SOUND, state.soundEnabled);
+        el.btnThemeSetup.textContent = label;
+        el.btnThemeActive.textContent = label;
+        el.metaThemeColor.setAttribute('content', state.theme === 'light' ? '#FAFAFA' : '#111111');
+        writeStorage(STORAGE_KEYS.THEME, state.theme);
       }
 
       /* =====================================================================
-         CALCULATIONS & PERSISTENCE
+         PRESET HELPERS
       ===================================================================== */
-      function computeStats(items, loops) {
-        const safeLoops = Math.max(1, Number(loops) || 1);
-        let loopSeconds = 0;
-        let loopReps = 0;
-        let hasReps = false;
-
-        // Build active single-loop steps (skipping 0-duration / 0-rep rows)
-        const activeLoopItems = [];
-        items.forEach((item) => {
-          if (!item.isRest && item.mode === 'reps') {
-            const reps = Math.max(0, Number(item.reps) || 0);
-            if (reps > 0) {
-              hasReps = true;
-              loopReps += reps;
-              activeLoopItems.push({ isRest: false, mode: 'reps', reps, duration: 0 });
-            }
-          } else {
-            const dur = Math.max(0, Number(item.duration) || 0);
-            if (dur > 0) {
-              loopSeconds += dur;
-              activeLoopItems.push({ isRest: Boolean(item.isRest), mode: 'time', reps: 0, duration: dur });
-            }
-          }
-        });
-
-        // Expand across all loops to count exact timed seconds, rep work, and implicit between-set rest
-        const expanded = [];
-        for (let l = 0; l < safeLoops; l++) {
-          for (let i = 0; i < activeLoopItems.length; i++) {
-            expanded.push(activeLoopItems[i]);
-          }
-        }
-
-        let implicitRestTransitions = 0;
-        for (let i = 0; i < expanded.length - 1; i++) {
-          if (!expanded[i].isRest && !expanded[i + 1].isRest) {
-            implicitRestTransitions += 1;
-          }
-        }
-
-        const totalSeconds = loopSeconds * safeLoops;
-        const totalReps = loopReps * safeLoops;
-        const hasImplicitRest = implicitRestTransitions > 0;
-        const isEstimated = hasReps || hasImplicitRest;
-
-        // Estimate: 4s per rep + 22.5s (midpoint of 15-30s) rest between consecutive exercises with no explicit rest
-        const estRepSeconds = totalReps * 4;
-        const estImplicitRestSeconds = implicitRestTransitions * 22.5;
-        const estTotalSeconds = totalSeconds + estRepSeconds + estImplicitRestSeconds;
-
-        const isEmpty = expanded.length === 0;
-        const estMinutes = isEmpty ? 0 : Math.max(1, Math.round(estTotalSeconds / 60));
-        const exactMinutes = isEmpty ? 0 : Math.max(1, Math.round(totalSeconds / 60));
-
+      function getEffectivePreset(presetId) {
+        const base = DEFAULT_PRESETS.find((p) => p.id === presetId);
+        if (!base) return null;
+        const override = state.presetOverrides[presetId];
+        if (!override) return base;
         return {
-          loopSeconds,
-          loopReps,
-          totalSeconds,
-          totalReps,
-          implicitRestTransitions,
-          hasImplicitRest,
-          isEstimated,
-          estTotalSeconds,
-          estMinutes,
-          exactMinutes,
-          hasReps
+          ...base,
+          loops: Math.max(1, Number(override.loops) || base.loops),
+          warmUpEnabled: typeof override.warmUpEnabled === 'boolean' ? override.warmUpEnabled : base.warmUpEnabled,
+          warmUpDuration: Math.max(0, Number(override.warmUpDuration ?? base.warmUpDuration)),
+          coolDownEnabled: typeof override.coolDownEnabled === 'boolean' ? override.coolDownEnabled : base.coolDownEnabled,
+          coolDownDuration: Math.max(0, Number(override.coolDownDuration ?? base.coolDownDuration)),
+          items: Array.isArray(override.items) ? override.items : base.items
         };
       }
 
-      function saveCurrentSetup() {
-        safeWriteStorage(STORAGE_KEYS.CURRENT, {
+      function loadPreset(presetId, notice = false) {
+        const preset = getEffectivePreset(presetId);
+        if (!preset) return;
+        state.activePresetId = preset.id;
+        state.workoutName = preset.name;
+        state.loops = preset.loops;
+        state.warmUpEnabled = preset.warmUpEnabled;
+        state.warmUpDuration = preset.warmUpDuration;
+        state.coolDownEnabled = preset.coolDownEnabled;
+        state.coolDownDuration = preset.coolDownDuration;
+        state.items = preset.items.map((it) => sanitizeItem({ ...it, id: uid() }));
+
+        el.inputWorkoutName.value = state.workoutName;
+        saveCurrentState();
+        renderAllSetup();
+        if (notice) showMessage(`Loaded "${preset.name}".`);
+      }
+
+      function saveChangesToActivePreset() {
+        if (!state.activePresetId) return;
+        const base = DEFAULT_PRESETS.find((p) => p.id === state.activePresetId);
+        if (!base) return;
+
+        state.presetOverrides[state.activePresetId] = {
+          loops: state.loops,
+          warmUpEnabled: state.warmUpEnabled,
+          warmUpDuration: state.warmUpDuration,
+          coolDownEnabled: state.coolDownEnabled,
+          coolDownDuration: state.coolDownDuration,
+          items: state.items.map((it) => ({
+            name: it.isRest ? 'Rest' : (it.name.trim() || 'Exercise'),
+            isRest: Boolean(it.isRest),
+            mode: it.isRest ? 'time' : it.mode,
+            duration: Number(it.duration) || 0,
+            reps: Number(it.reps) || 10
+          }))
+        };
+
+        writeStorage(STORAGE_KEYS.PRESET_OVERRIDES, state.presetOverrides);
+        renderPresets();
+        showMessage(`Saved changes to "${base.name}".`);
+      }
+
+      function restoreActivePresetDefault() {
+        if (!state.activePresetId) return;
+        const base = DEFAULT_PRESETS.find((p) => p.id === state.activePresetId);
+        if (!base) return;
+
+        delete state.presetOverrides[state.activePresetId];
+        writeStorage(STORAGE_KEYS.PRESET_OVERRIDES, state.presetOverrides);
+        loadPreset(state.activePresetId, false);
+        showMessage(`Restored "${base.name}" to default.`);
+      }
+
+      /* =====================================================================
+         CONSERVATIVE TOTAL TIME ESTIMATE (ROUNDED UP TO 5-MIN INCREMENT)
+      ===================================================================== */
+      function computeConservativeMinutes() {
+        let rawSeconds = 0;
+        let hasAnyStep = false;
+
+        if (state.warmUpEnabled && state.warmUpDuration > 0) {
+          rawSeconds += state.warmUpDuration + 3; // includes 3s get-ready
+          hasAnyStep = true;
+        }
+
+        // Build active loop steps
+        const loopSteps = [];
+        state.items.forEach((item) => {
+          if (!item.isRest && item.mode === 'reps') {
+            if ((Number(item.reps) || 0) > 0) {
+              loopSteps.push({ isRest: false, mode: 'reps', reps: Number(item.reps), duration: 0 });
+            }
+          } else if ((Number(item.duration) || 0) > 0) {
+            loopSteps.push({ isRest: Boolean(item.isRest), mode: 'time', reps: 0, duration: Number(item.duration) });
+          }
+        });
+
+        const safeLoops = Math.max(1, Number(state.loops) || 1);
+        const expanded = [];
+        for (let l = 1; l <= safeLoops; l++) {
+          for (let i = 0; i < loopSteps.length; i++) {
+            expanded.push({ ...loopSteps[i], loop: l });
+          }
+        }
+
+        if (expanded.length > 0) hasAnyStep = true;
+
+        for (let i = 0; i < expanded.length; i++) {
+          const cur = expanded[i];
+          if (cur.isRest) {
+            rawSeconds += cur.duration;
+          } else {
+            // 3s get-ready before every exercise
+            rawSeconds += 3;
+            if (cur.mode === 'reps') {
+              rawSeconds += cur.reps * 5; // conservative 5s per rep
+            } else {
+              rawSeconds += cur.duration;
+            }
+
+            // If next step is also an exercise (no explicit Rest row between them)
+            const next = expanded[i + 1];
+            if (next && !next.isRest) {
+              rawSeconds += (next.loop !== cur.loop) ? 45 : 35;
+            }
+          }
+        }
+
+        if (state.coolDownEnabled && state.coolDownDuration > 0) {
+          rawSeconds += state.coolDownDuration + 3; // includes 3s get-ready
+          hasAnyStep = true;
+        }
+
+        if (!hasAnyStep) return 0;
+
+        // Apply 1.15x schedule buffer and round UP to next 5-minute increment
+        const mins = Math.ceil((rawSeconds * 1.15) / 300) * 5;
+        return Math.max(5, mins);
+      }
+
+      function updateEstimateDisplay() {
+        const mins = computeConservativeMinutes();
+        el.estTimeDisplay.textContent = mins > 0 ? `~${mins} mins` : '~0 mins';
+        el.inputLoops.value = state.loops;
+      }
+
+      /* =====================================================================
+         PERSISTENCE
+      ===================================================================== */
+      function saveCurrentState() {
+        writeStorage(STORAGE_KEYS.CURRENT, {
+          activePresetId: state.activePresetId,
           workoutName: state.workoutName,
           loops: state.loops,
+          warmUpEnabled: state.warmUpEnabled,
+          warmUpDuration: state.warmUpDuration,
+          coolDownEnabled: state.coolDownEnabled,
+          coolDownDuration: state.coolDownDuration,
           items: state.items
         });
       }
 
-      function recordExercisePrevs(items) {
-        items.forEach((item) => {
-          const key = normalizeName(item.isRest ? 'rest' : item.name);
-          if (!key) return;
-          if (!item.isRest && item.mode === 'reps' && item.reps > 0) {
-            state.exercisePrev[key] = { mode: 'reps', reps: item.reps, duration: item.duration };
-          } else if (item.duration > 0) {
-            state.exercisePrev[key] = { mode: 'time', duration: item.duration, reps: item.reps };
-          }
-        });
-        safeWriteStorage(STORAGE_KEYS.EXERCISE_PREV, state.exercisePrev);
-      }
-
-      function saveNamedWorkout() {
-        let name = (state.workoutName || '').trim();
+      function saveCustomWorkout() {
+        let name = (el.inputWorkoutName.value || '').trim();
         if (!name) {
-          // Auto-generate "Workout 1", "Workout 2", etc.
           let n = 1;
-          const existingNames = new Set(state.savedWorkouts.map((w) => w.name.toLowerCase()));
-          while (existingNames.has(`workout ${n}`)) {
-            n += 1;
-          }
+          const existing = new Set(state.savedWorkouts.map((w) => w.name.toLowerCase()));
+          while (existing.has(`workout ${n}`)) n += 1;
           name = `Workout ${n}`;
-          state.workoutName = name;
           el.inputWorkoutName.value = name;
         }
-
-        const cleanItems = state.items.map((it) => ({
-          name: it.isRest ? 'Rest' : (it.name.trim() || 'Exercise'),
-          isRest: Boolean(it.isRest),
-          mode: it.isRest ? 'time' : it.mode,
-          duration: Number(it.duration) || 0,
-          reps: Number(it.reps) || 10
-        }));
-
-        const matchIdx = state.savedWorkouts.findIndex(
-          (w) => w.name.toLowerCase() === name.toLowerCase()
-        );
+        state.workoutName = name;
 
         const entry = {
-          id: matchIdx >= 0 ? state.savedWorkouts[matchIdx].id : generateId(),
+          id: uid(),
           name,
           loops: state.loops,
-          items: cleanItems,
-          updatedAt: Date.now()
+          warmUpEnabled: state.warmUpEnabled,
+          warmUpDuration: state.warmUpDuration,
+          coolDownEnabled: state.coolDownEnabled,
+          coolDownDuration: state.coolDownDuration,
+          items: state.items.map((it) => ({
+            name: it.isRest ? 'Rest' : (it.name.trim() || 'Exercise'),
+            isRest: Boolean(it.isRest),
+            mode: it.isRest ? 'time' : it.mode,
+            duration: Number(it.duration) || 0,
+            reps: Number(it.reps) || 10
+          })),
+          savedAt: Date.now()
         };
 
-        if (matchIdx >= 0) {
-          state.savedWorkouts.splice(matchIdx, 1);
-        }
-        state.savedWorkouts.unshift(entry);
-
-        safeWriteStorage(STORAGE_KEYS.SAVED_WORKOUTS, state.savedWorkouts);
-        recordExercisePrevs(cleanItems);
-        saveCurrentSetup();
+        state.savedWorkouts = [entry, ...state.savedWorkouts];
+        writeStorage(STORAGE_KEYS.SAVED_WORKOUTS, state.savedWorkouts);
+        saveCurrentState();
         renderSavedWorkouts();
-        renderSetupList();
-        showSetupMessage(`Saved "${name}".`, 2500);
+        showMessage(`Saved "${name}".`);
       }
 
-      function saveRunToHistory() {
-        recordExercisePrevs(state.items);
-
-        const cleanItems = state.items.map((it) => ({
-          name: it.isRest ? 'Rest' : (it.name.trim() || 'Exercise'),
-          isRest: Boolean(it.isRest),
-          mode: it.isRest ? 'time' : it.mode,
-          duration: Number(it.duration) || 0,
-          reps: Number(it.reps) || 10
-        }));
-
-        const stats = computeStats(cleanItems, state.loops);
-        const snapshot = {
-          id: generateId(),
+      function recordRecentRun() {
+        const entry = {
+          id: uid(),
           timestamp: Date.now(),
-          workoutName: (state.workoutName || '').trim(),
+          name: (state.workoutName || '').trim() || 'Workout',
           loops: state.loops,
-          totalSeconds: stats.totalSeconds,
-          totalReps: stats.totalReps,
-          hasReps: stats.hasReps,
-          items: cleanItems
+          warmUpEnabled: state.warmUpEnabled,
+          warmUpDuration: state.warmUpDuration,
+          coolDownEnabled: state.coolDownEnabled,
+          coolDownDuration: state.coolDownDuration,
+          items: state.items.map((it) => ({
+            name: it.isRest ? 'Rest' : (it.name.trim() || 'Exercise'),
+            isRest: Boolean(it.isRest),
+            mode: it.isRest ? 'time' : it.mode,
+            duration: Number(it.duration) || 0,
+            reps: Number(it.reps) || 10
+          }))
         };
 
-        state.history = [snapshot, ...state.history].slice(0, 8);
-        safeWriteStorage(STORAGE_KEYS.HISTORY, state.history);
-      }
-
-      function getPrevHintText(item) {
-        const key = normalizeName(item.isRest ? 'rest' : item.name);
-        const prev = state.exercisePrev[key];
-        if (!prev) return null;
-
-        if (item.isRest) {
-          if (prev.duration > 0 && prev.duration !== item.duration) {
-            return { text: `prev ${formatTime(prev.duration)}`, prev };
-          }
-          return null;
-        }
-
-        if (prev.mode === 'reps' && prev.reps > 0) {
-          if (item.mode !== 'reps' || item.reps !== prev.reps) {
-            return { text: `prev ${prev.reps} reps`, prev };
-          }
-        } else if (prev.duration > 0) {
-          if (item.mode !== 'time' || item.duration !== prev.duration) {
-            return { text: `prev ${formatTime(prev.duration)}`, prev };
-          }
-        }
-        return null;
+        state.recentRuns = [entry, ...state.recentRuns].slice(0, 5);
+        writeStorage(STORAGE_KEYS.RECENT_RUNS, state.recentRuns);
+        renderRecentRuns();
       }
 
       /* =====================================================================
-         RENDER: SCREEN 1 (SETUP)
+         RENDER: SCREEN 1
       ===================================================================== */
-      function loadBuiltinPreset(preset, showNotice = true) {
-        state.activePresetId = preset.id;
-        state.workoutName = preset.name;
-        el.inputWorkoutName.value = preset.name;
-        state.loops = preset.loops;
-        state.items = preset.items.map((it) => sanitizeItem({ ...it, id: generateId() }));
-        saveCurrentSetup();
-        renderBuiltinPresets();
-        renderSetupList();
-        updateTotalsDisplay();
-        if (showNotice) {
-          showSetupMessage(`Loaded preset "${preset.name}".`, 2000);
-        }
-      }
+      function renderPresets() {
+        el.presetList.innerHTML = '';
 
-      function renderBuiltinPresets() {
-        el.builtinPresetsList.innerHTML = '';
-
-        BUILTIN_PRESETS.forEach((preset) => {
+        DEFAULT_PRESETS.forEach((preset) => {
           const isActive = state.activePresetId === preset.id;
+          const isEdited = Boolean(state.presetOverrides[preset.id]);
+
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.textContent = preset.name;
-          btn.className =
-            'px-3 py-2 text-xs font-medium rounded border transition-colors ' +
-            (isActive
-              ? 'border-accent bg-accent-soft text-accent font-semibold'
-              : 'border-subtle text-muted hover:text-main hover:border-[var(--text)]');
-
-          btn.addEventListener('click', () => {
-            loadBuiltinPreset(preset, true);
-          });
-
-          el.builtinPresetsList.appendChild(btn);
+          btn.className = (isActive ? 'btn-primary' : 'btn-secondary') + ' btn-sm';
+          btn.textContent = isEdited ? `${preset.name} *` : preset.name;
+          btn.addEventListener('click', () => loadPreset(preset.id, true));
+          el.presetList.appendChild(btn);
         });
-      }
 
-      function updateTotalsDisplay() {
-        const stats = computeStats(state.items, state.loops);
-        const loopWord = state.loops === 1 ? 'loop' : 'loops';
+        const hasActivePreset = Boolean(state.activePresetId);
+        el.btnSavePreset.disabled = !hasActivePreset;
+        el.btnSavePreset.title = hasActivePreset
+          ? 'Save current changes to the selected built-in preset'
+          : 'Select a built-in preset to overwrite it';
 
-        if (stats.isEstimated) {
-          const repsSuffix = stats.totalReps > 0 ? ` · ${stats.totalReps} REPS` : '';
-          el.summaryTotalLine.innerHTML =
-            `EST. TOTAL TIME: <span class="text-accent">~${stats.estMinutes} MIN</span>${repsSuffix}`;
-          const parts = [];
-          if (stats.totalSeconds > 0) parts.push(`${formatTime(stats.totalSeconds)} timed`);
-          if (stats.totalReps > 0) parts.push(`${stats.totalReps} reps (~4s/rep)`);
-          if (stats.hasImplicitRest) parts.push('(incl. 15–30s rest/set)');
-          el.summaryBreakdown.textContent = parts.join(' · ');
+        if (hasActivePreset && state.presetOverrides[state.activePresetId]) {
+          el.btnRestorePreset.classList.remove('hidden');
         } else {
-          el.summaryTotalLine.innerHTML =
-            `TOTAL TIME: <span class="text-accent">${formatTime(stats.totalSeconds)} (${stats.exactMinutes} MIN)</span>`;
-          el.summaryBreakdown.textContent =
-            `1 loop: ${formatTime(stats.loopSeconds)} × ${state.loops} ${loopWord}`;
+          el.btnRestorePreset.classList.add('hidden');
         }
-
-        el.inputLoops.value = state.loops;
       }
 
-      function renderSetupList() {
+      function renderWarmUpCoolDown() {
+        el.btnToggleWarmup.textContent = state.warmUpEnabled ? 'ON' : 'OFF';
+        el.btnToggleWarmup.className = (state.warmUpEnabled ? 'btn-primary' : 'btn-subtle') + ' btn-sm';
+        el.rowWarmup.classList.toggle('is-off', !state.warmUpEnabled);
+        el.warmupMin.value = String(Math.floor(state.warmUpDuration / 60)).padStart(2, '0');
+        el.warmupSec.value = String(state.warmUpDuration % 60).padStart(2, '0');
+
+        el.btnToggleCooldown.textContent = state.coolDownEnabled ? 'ON' : 'OFF';
+        el.btnToggleCooldown.className = (state.coolDownEnabled ? 'btn-primary' : 'btn-subtle') + ' btn-sm';
+        el.rowCooldown.classList.toggle('is-off', !state.coolDownEnabled);
+        el.cooldownMin.value = String(Math.floor(state.coolDownDuration / 60)).padStart(2, '0');
+        el.cooldownSec.value = String(state.coolDownDuration % 60).padStart(2, '0');
+      }
+
+      function renderItemsList() {
         el.itemsList.innerHTML = '';
 
-        state.items.forEach((item, index) => {
+        state.items.forEach((item, idx) => {
           const row = document.createElement('div');
-          row.className = 'py-2.5 flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-2.5';
-          row.dataset.id = item.id;
+          row.className = 'item-row';
 
-          // Row Number
-          const numSpan = document.createElement('span');
-          numSpan.className = 'text-xs text-muted tabular-nums w-5 shrink-0 select-none';
-          numSpan.textContent = String(index + 1).padStart(2, '0');
+          // Number
+          const num = document.createElement('span');
+          num.className = 'item-num tabular-nums';
+          num.textContent = String(idx + 1).padStart(2, '0');
+          row.appendChild(num);
 
-          // Name + Prev Hint Wrapper
-          const nameWrap = document.createElement('div');
-          nameWrap.className = 'flex-1 min-w-[120px] flex flex-col';
-
-          const prevHintBtn = document.createElement('button');
-          prevHintBtn.type = 'button';
-          prevHintBtn.className = 'text-left text-[11px] text-muted hover:text-accent transition-colors mt-0.5 tabular-nums';
-          prevHintBtn.title = 'Click to apply previous value';
-
-          function refreshPrevHint() {
-            const hint = getPrevHintText(item);
-            if (hint) {
-              prevHintBtn.textContent = hint.text;
-              prevHintBtn.classList.remove('hidden');
-            } else {
-              prevHintBtn.classList.add('hidden');
-            }
-          }
-
-          prevHintBtn.addEventListener('click', () => {
-            const hint = getPrevHintText(item);
-            if (!hint) return;
-            if (item.isRest) {
-              item.duration = hint.prev.duration;
-            } else if (hint.prev.mode === 'reps') {
-              item.mode = 'reps';
-              item.reps = hint.prev.reps;
-            } else {
-              item.mode = 'time';
-              item.duration = hint.prev.duration;
-            }
-            saveCurrentSetup();
-            renderSetupList();
-            updateTotalsDisplay();
-          });
-
+          // Name or Rest label
           if (item.isRest) {
-            const restLabel = document.createElement('div');
-            restLabel.className = 'text-sm py-1 text-muted italic font-medium select-none';
-            restLabel.textContent = 'REST';
-            nameWrap.appendChild(restLabel);
+            const restLbl = document.createElement('div');
+            restLbl.className = 'item-rest-label';
+            restLbl.textContent = 'Rest';
+            row.appendChild(restLbl);
           } else {
             const nameInput = document.createElement('input');
             nameInput.type = 'text';
+            nameInput.className = 'item-name-input';
             nameInput.value = item.name;
             nameInput.placeholder = 'Exercise name';
-            nameInput.className =
-              'w-full text-sm py-1 border-b border-transparent focus:border-[var(--border)] text-main font-medium';
             nameInput.addEventListener('input', (e) => {
               item.name = e.target.value;
-              saveCurrentSetup();
-              refreshPrevHint();
+              saveCurrentState();
             });
-            nameWrap.appendChild(nameInput);
-          }
+            row.appendChild(nameInput);
 
-          nameWrap.appendChild(prevHintBtn);
-          refreshPrevHint();
-
-          // Mode Toggle (only for Exercises)
-          let modeToggleWrap = null;
-          if (!item.isRest) {
-            modeToggleWrap = document.createElement('div');
-            modeToggleWrap.className = 'inline-flex items-center border border-subtle rounded overflow-hidden text-[10px] font-semibold tracking-wider shrink-0';
+            // TIME / REPS switch
+            const modeWrap = document.createElement('div');
+            modeWrap.className = 'mode-switch';
 
             const btnTime = document.createElement('button');
             btnTime.type = 'button';
             btnTime.textContent = 'TIME';
-            btnTime.className =
-              'px-2 py-1.5 transition-colors ' +
-              (item.mode === 'time' ? 'bg-accent text-white' : 'text-muted hover:text-main');
-
-            const btnReps = document.createElement('button');
-            btnReps.type = 'button';
-            btnReps.textContent = 'REPS';
-            btnReps.className =
-              'px-2 py-1.5 transition-colors ' +
-              (item.mode === 'reps' ? 'bg-accent text-white' : 'text-muted hover:text-main');
-
+            if (item.mode === 'time') btnTime.classList.add('active');
             btnTime.addEventListener('click', () => {
               if (item.mode !== 'time') {
                 item.mode = 'time';
                 if (!item.duration) item.duration = 45;
-                saveCurrentSetup();
-                renderSetupList();
-                updateTotalsDisplay();
+                saveCurrentState();
+                renderItemsList();
+                updateEstimateDisplay();
               }
             });
 
+            const btnReps = document.createElement('button');
+            btnReps.type = 'button';
+            btnReps.textContent = 'REPS';
+            if (item.mode === 'reps') btnReps.classList.add('active');
             btnReps.addEventListener('click', () => {
               if (item.mode !== 'reps') {
                 item.mode = 'reps';
                 if (!item.reps) item.reps = 10;
-                saveCurrentSetup();
-                renderSetupList();
-                updateTotalsDisplay();
+                saveCurrentState();
+                renderItemsList();
+                updateEstimateDisplay();
               }
             });
 
-            modeToggleWrap.appendChild(btnTime);
-            modeToggleWrap.appendChild(btnReps);
+            modeWrap.appendChild(btnTime);
+            modeWrap.appendChild(btnReps);
+            row.appendChild(modeWrap);
           }
 
-          // Value Input (MM:SS or Reps)
-          const valueWrap = document.createElement('div');
-          valueWrap.className = 'flex items-center border border-subtle rounded px-1.5 py-1 bg-surface shrink-0';
-
+          // Value input
           if (!item.isRest && item.mode === 'reps') {
+            const repsBox = document.createElement('div');
+            repsBox.className = 'reps-box';
+
             const repsInput = document.createElement('input');
             repsInput.type = 'number';
             repsInput.min = '1';
             repsInput.max = '999';
             repsInput.inputMode = 'numeric';
             repsInput.value = String(item.reps || 10);
-            repsInput.className = 'w-11 text-center text-sm tabular-nums font-medium';
             repsInput.setAttribute('aria-label', 'Reps');
-
-            const unitSpan = document.createElement('span');
-            unitSpan.className = 'text-muted text-[11px] pr-1 select-none';
-            unitSpan.textContent = 'reps';
-
             repsInput.addEventListener('input', () => {
               let r = parseInt(repsInput.value, 10);
               if (isNaN(r) || r < 1) r = 1;
               if (r > 999) r = 999;
               item.reps = r;
-              saveCurrentSetup();
-              updateTotalsDisplay();
-              refreshPrevHint();
+              saveCurrentState();
+              updateEstimateDisplay();
             });
             repsInput.addEventListener('blur', () => {
               repsInput.value = String(item.reps || 1);
             });
             repsInput.addEventListener('focus', () => repsInput.select());
 
-            valueWrap.appendChild(repsInput);
-            valueWrap.appendChild(unitSpan);
-          } else {
-            const mins = Math.floor((item.duration || 0) / 60);
-            const secs = (item.duration || 0) % 60;
+            const unit = document.createElement('span');
+            unit.className = 'reps-unit';
+            unit.textContent = 'reps';
 
-            const minInput = document.createElement('input');
-            minInput.type = 'number';
-            minInput.min = '0';
-            minInput.max = '99';
-            minInput.inputMode = 'numeric';
-            minInput.value = String(mins).padStart(2, '0');
-            minInput.className = 'w-8 text-center text-sm tabular-nums';
-            minInput.setAttribute('aria-label', 'Minutes');
+            repsBox.appendChild(repsInput);
+            repsBox.appendChild(unit);
+            row.appendChild(repsBox);
+          } else {
+            const timeBox = document.createElement('div');
+            timeBox.className = 'time-box';
+
+            const minIn = document.createElement('input');
+            minIn.type = 'number';
+            minIn.min = '0';
+            minIn.max = '99';
+            minIn.inputMode = 'numeric';
+            minIn.value = String(Math.floor((item.duration || 0) / 60)).padStart(2, '0');
+            minIn.setAttribute('aria-label', 'Minutes');
 
             const colon = document.createElement('span');
-            colon.className = 'text-muted text-xs px-0.5 select-none';
+            colon.className = 'time-colon';
             colon.textContent = ':';
 
-            const secInput = document.createElement('input');
-            secInput.type = 'number';
-            secInput.min = '0';
-            secInput.max = '59';
-            secInput.inputMode = 'numeric';
-            secInput.value = String(secs).padStart(2, '0');
-            secInput.className = 'w-8 text-center text-sm tabular-nums';
-            secInput.setAttribute('aria-label', 'Seconds');
+            const secIn = document.createElement('input');
+            secIn.type = 'number';
+            secIn.min = '0';
+            secIn.max = '59';
+            secIn.inputMode = 'numeric';
+            secIn.value = String((item.duration || 0) % 60).padStart(2, '0');
+            secIn.setAttribute('aria-label', 'Seconds');
 
-            function syncDuration() {
-              let m = parseInt(minInput.value, 10);
-              let s = parseInt(secInput.value, 10);
+            function syncDur() {
+              let m = parseInt(minIn.value, 10);
+              let s = parseInt(secIn.value, 10);
               if (isNaN(m) || m < 0) m = 0;
               if (m > 99) m = 99;
               if (isNaN(s) || s < 0) s = 0;
               if (s > 59) s = 59;
               item.duration = m * 60 + s;
-              saveCurrentSetup();
-              updateTotalsDisplay();
-              refreshPrevHint();
+              saveCurrentState();
+              updateEstimateDisplay();
             }
 
-            minInput.addEventListener('input', syncDuration);
-            secInput.addEventListener('input', syncDuration);
-            minInput.addEventListener('blur', () => {
-              minInput.value = String(Math.floor((item.duration || 0) / 60)).padStart(2, '0');
+            minIn.addEventListener('input', syncDur);
+            secIn.addEventListener('input', syncDur);
+            minIn.addEventListener('blur', () => {
+              minIn.value = String(Math.floor((item.duration || 0) / 60)).padStart(2, '0');
             });
-            secInput.addEventListener('blur', () => {
-              secInput.value = String((item.duration || 0) % 60).padStart(2, '0');
+            secIn.addEventListener('blur', () => {
+              secIn.value = String((item.duration || 0) % 60).padStart(2, '0');
             });
-            minInput.addEventListener('focus', () => minInput.select());
-            secInput.addEventListener('focus', () => secInput.select());
+            minIn.addEventListener('focus', () => minIn.select());
+            secIn.addEventListener('focus', () => secIn.select());
 
-            valueWrap.appendChild(minInput);
-            valueWrap.appendChild(colon);
-            valueWrap.appendChild(secInput);
+            timeBox.appendChild(minIn);
+            timeBox.appendChild(colon);
+            timeBox.appendChild(secIn);
+            row.appendChild(timeBox);
           }
 
-          // Row Action Controls (↑ ↓ ×)
-          const actionsWrap = document.createElement('div');
-          actionsWrap.className = 'flex items-center gap-0.5 shrink-0';
+          // Reorder & remove controls
+          const actions = document.createElement('div');
+          actions.className = 'row-actions';
 
           const btnUp = document.createElement('button');
           btnUp.type = 'button';
+          btnUp.className = 'row-icon-btn';
           btnUp.textContent = '↑';
-          btnUp.title = 'Move up';
-          btnUp.disabled = index === 0;
-          btnUp.className =
-            'w-8 h-8 flex items-center justify-center text-xs rounded hover:bg-surface transition-colors ' +
-            (index === 0 ? 'text-muted opacity-30 cursor-not-allowed' : 'text-muted hover:text-main');
+          btnUp.disabled = idx === 0;
+          btnUp.setAttribute('aria-label', 'Move up');
           btnUp.addEventListener('click', () => {
-            if (index > 0) {
-              const temp = state.items[index - 1];
-              state.items[index - 1] = state.items[index];
-              state.items[index] = temp;
-              saveCurrentSetup();
-              renderSetupList();
+            if (idx > 0) {
+              const t = state.items[idx - 1];
+              state.items[idx - 1] = state.items[idx];
+              state.items[idx] = t;
+              saveCurrentState();
+              renderItemsList();
+              updateEstimateDisplay();
             }
           });
 
           const btnDown = document.createElement('button');
           btnDown.type = 'button';
+          btnDown.className = 'row-icon-btn';
           btnDown.textContent = '↓';
-          btnDown.title = 'Move down';
-          btnDown.disabled = index === state.items.length - 1;
-          btnDown.className =
-            'w-8 h-8 flex items-center justify-center text-xs rounded hover:bg-surface transition-colors ' +
-            (index === state.items.length - 1 ? 'text-muted opacity-30 cursor-not-allowed' : 'text-muted hover:text-main');
+          btnDown.disabled = idx === state.items.length - 1;
+          btnDown.setAttribute('aria-label', 'Move down');
           btnDown.addEventListener('click', () => {
-            if (index < state.items.length - 1) {
-              const temp = state.items[index + 1];
-              state.items[index + 1] = state.items[index];
-              state.items[index] = temp;
-              saveCurrentSetup();
-              renderSetupList();
+            if (idx < state.items.length - 1) {
+              const t = state.items[idx + 1];
+              state.items[idx + 1] = state.items[idx];
+              state.items[idx] = t;
+              saveCurrentState();
+              renderItemsList();
+              updateEstimateDisplay();
             }
           });
 
-          const btnRemove = document.createElement('button');
-          btnRemove.type = 'button';
-          btnRemove.textContent = '×';
-          btnRemove.title = 'Remove row';
-          btnRemove.className =
-            'w-8 h-8 flex items-center justify-center text-sm rounded text-muted hover:text-accent hover:bg-surface transition-colors';
-          btnRemove.addEventListener('click', () => {
-            state.items.splice(index, 1);
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'row-icon-btn';
+          btnDel.textContent = '×';
+          btnDel.setAttribute('aria-label', 'Remove row');
+          btnDel.addEventListener('click', () => {
+            state.items.splice(idx, 1);
             if (state.items.length === 0) {
-              state.items.push({ id: generateId(), name: '', isRest: false, mode: 'time', duration: 45, reps: 10 });
+              state.items.push({ id: uid(), name: '', isRest: false, mode: 'time', duration: 45, reps: 10 });
             }
-            saveCurrentSetup();
-            renderSetupList();
-            updateTotalsDisplay();
+            saveCurrentState();
+            renderItemsList();
+            updateEstimateDisplay();
           });
 
-          actionsWrap.appendChild(btnUp);
-          actionsWrap.appendChild(btnDown);
-          actionsWrap.appendChild(btnRemove);
-
-          row.appendChild(numSpan);
-          row.appendChild(nameWrap);
-          if (modeToggleWrap) row.appendChild(modeToggleWrap);
-          row.appendChild(valueWrap);
-          row.appendChild(actionsWrap);
+          actions.appendChild(btnUp);
+          actions.appendChild(btnDown);
+          actions.appendChild(btnDel);
+          row.appendChild(actions);
 
           el.itemsList.appendChild(row);
         });
@@ -1251,71 +1869,56 @@
 
       function renderSavedWorkouts() {
         el.savedWorkoutsList.innerHTML = '';
-        el.savedWorkoutsCount.textContent =
-          state.savedWorkouts.length > 0 ? `${state.savedWorkouts.length} saved` : '';
 
         if (state.savedWorkouts.length === 0) {
           const empty = document.createElement('div');
-          empty.className = 'text-muted text-xs';
-          empty.textContent = 'No saved workouts yet. Enter a name above and click [SAVE WORKOUT].';
+          empty.className = 'empty-note';
+          empty.textContent = 'No saved workouts yet.';
           el.savedWorkoutsList.appendChild(empty);
           return;
         }
 
-        state.savedWorkouts.forEach((workout) => {
-          const stats = computeStats(workout.items, workout.loops);
-          const totalText = stats.isEstimated
-            ? `~${stats.estMinutes} min${stats.totalReps > 0 ? ` (${stats.totalReps} reps)` : ''}`
-            : `${formatTime(stats.totalSeconds)} (${stats.exactMinutes} min)`;
-
+        state.savedWorkouts.forEach((w) => {
           const card = document.createElement('div');
-          card.className =
-            'p-3 border border-subtle rounded bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-2.5';
+          card.className = 'list-card';
 
           const info = document.createElement('div');
-          info.className = 'min-w-0 flex-1';
-
-          const title = document.createElement('div');
-          title.className = 'font-semibold text-main truncate';
-          title.textContent = workout.name;
-
-          const meta = document.createElement('div');
-          meta.className = 'mt-0.5 text-muted tabular-nums';
-          meta.textContent = `${workout.items.length} steps · ${workout.loops} ${workout.loops === 1 ? 'loop' : 'loops'} · ${totalText}`;
-
-          info.appendChild(title);
-          info.appendChild(meta);
+          info.className = 'list-card-info';
+          info.innerHTML = `
+            <div class="list-card-title">${escapeHtml(w.name)}</div>
+            <div class="list-card-meta tabular-nums">${w.items.length} steps &middot; ${w.loops} ${w.loops === 1 ? 'loop' : 'loops'}</div>
+          `;
 
           const btns = document.createElement('div');
-          btns.className = 'flex items-center gap-2 shrink-0';
+          btns.className = 'list-card-btns';
 
           const loadBtn = document.createElement('button');
           loadBtn.type = 'button';
+          loadBtn.className = 'btn-secondary btn-sm';
           loadBtn.textContent = '[LOAD]';
-          loadBtn.className =
-            'px-2.5 py-1.5 text-[11px] font-semibold tracking-wider uppercase border border-subtle rounded hover:border-[var(--text)] hover:text-main text-muted transition-colors';
           loadBtn.addEventListener('click', () => {
             state.activePresetId = null;
-            state.workoutName = workout.name;
-            el.inputWorkoutName.value = workout.name;
-            state.loops = Math.max(1, Number(workout.loops) || 1);
-            state.items = workout.items.map((it) => sanitizeItem({ ...it, id: generateId() }));
-            saveCurrentSetup();
-            showSetupMessage(`Loaded "${workout.name}".`, 2000);
-            renderBuiltinPresets();
-            renderSetupList();
-            updateTotalsDisplay();
+            state.workoutName = w.name;
+            state.loops = Math.max(1, Number(w.loops) || 1);
+            state.warmUpEnabled = typeof w.warmUpEnabled === 'boolean' ? w.warmUpEnabled : true;
+            state.warmUpDuration = Math.max(0, Number(w.warmUpDuration ?? 120));
+            state.coolDownEnabled = typeof w.coolDownEnabled === 'boolean' ? w.coolDownEnabled : true;
+            state.coolDownDuration = Math.max(0, Number(w.coolDownDuration ?? 120));
+            state.items = w.items.map((it) => sanitizeItem({ ...it, id: uid() }));
+            el.inputWorkoutName.value = state.workoutName;
+            saveCurrentState();
+            renderAllSetup();
+            showMessage(`Loaded "${w.name}".`);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           });
 
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
+          delBtn.className = 'btn-subtle btn-sm';
           delBtn.textContent = '[DEL]';
-          delBtn.className =
-            'px-2.5 py-1.5 text-[11px] font-semibold tracking-wider uppercase border border-subtle rounded hover:border-accent hover:text-accent text-muted transition-colors';
           delBtn.addEventListener('click', () => {
-            state.savedWorkouts = state.savedWorkouts.filter((w) => w.id !== workout.id);
-            safeWriteStorage(STORAGE_KEYS.SAVED_WORKOUTS, state.savedWorkouts);
+            state.savedWorkouts = state.savedWorkouts.filter((x) => x.id !== w.id);
+            writeStorage(STORAGE_KEYS.SAVED_WORKOUTS, state.savedWorkouts);
             renderSavedWorkouts();
           });
 
@@ -1328,80 +1931,76 @@
         });
       }
 
-      function renderPreviousValues() {
-        el.previousValuesList.innerHTML = '';
+      function renderRecentRuns() {
+        el.recentRunsList.innerHTML = '';
 
-        if (!state.history || state.history.length === 0) {
-          el.btnClearHistory.classList.add('hidden');
+        if (state.recentRuns.length === 0) {
+          el.btnClearRuns.classList.add('hidden');
           const empty = document.createElement('div');
-          empty.className = 'text-muted text-xs';
-          empty.textContent = 'No recent runs yet. Start a workout to record it here.';
-          el.previousValuesList.appendChild(empty);
+          empty.className = 'empty-note';
+          empty.textContent = 'No recent runs yet.';
+          el.recentRunsList.appendChild(empty);
           return;
         }
 
-        el.btnClearHistory.classList.remove('hidden');
+        el.btnClearRuns.classList.remove('hidden');
 
-        state.history.forEach((entry, idx) => {
+        state.recentRuns.forEach((run) => {
           const card = document.createElement('div');
-          card.className =
-            'p-3 border border-subtle rounded bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-2.5';
+          card.className = 'list-card';
 
           const info = document.createElement('div');
-          info.className = 'min-w-0 flex-1';
-
-          const stats = computeStats(entry.items, entry.loops);
-          const totalText = stats.isEstimated
-            ? `~${stats.estMinutes} min`
-            : formatTime(stats.totalSeconds);
-
-          const meta = document.createElement('div');
-          meta.className = 'flex flex-wrap items-center gap-x-2.5 gap-y-0.5 tabular-nums';
-          const badge = idx === 0 ? 'LAST RUN' : formatTimestamp(entry.timestamp);
-          const namePart = entry.workoutName ? `<span class="text-main font-semibold">${entry.workoutName}</span>` : '';
-          meta.innerHTML = `
-            <span class="text-[10px] uppercase tracking-wider ${idx === 0 ? 'text-accent font-semibold' : 'text-muted'}">${badge}</span>
-            ${namePart}
-            <span class="font-semibold text-main">${totalText}</span>
-            <span class="text-muted">${entry.loops} ${entry.loops === 1 ? 'loop' : 'loops'}</span>
+          info.className = 'list-card-info';
+          info.innerHTML = `
+            <div class="list-card-title">${escapeHtml(run.name)}</div>
+            <div class="list-card-meta tabular-nums">${formatDate(run.timestamp)} &middot; ${run.loops} ${run.loops === 1 ? 'loop' : 'loops'}</div>
           `;
 
-          const summary = document.createElement('div');
-          summary.className = 'mt-1 text-muted truncate';
-          summary.textContent = entry.items
-            .map((it) =>
-              !it.isRest && it.mode === 'reps'
-                ? `${it.name} ${it.reps} reps`
-                : `${it.name} ${formatTime(it.duration)}`
-            )
-            .join(' · ');
-
-          info.appendChild(meta);
-          info.appendChild(summary);
+          const btns = document.createElement('div');
+          btns.className = 'list-card-btns';
 
           const loadBtn = document.createElement('button');
           loadBtn.type = 'button';
+          loadBtn.className = 'btn-secondary btn-sm';
           loadBtn.textContent = '[LOAD]';
-          loadBtn.className =
-            'px-2.5 py-1.5 text-[11px] font-semibold tracking-wider uppercase border border-subtle rounded hover:border-[var(--text)] hover:text-main text-muted transition-colors shrink-0 self-start sm:self-center';
           loadBtn.addEventListener('click', () => {
             state.activePresetId = null;
-            state.workoutName = entry.workoutName || '';
+            state.workoutName = run.name;
+            state.loops = Math.max(1, Number(run.loops) || 1);
+            state.warmUpEnabled = typeof run.warmUpEnabled === 'boolean' ? run.warmUpEnabled : true;
+            state.warmUpDuration = Math.max(0, Number(run.warmUpDuration ?? 120));
+            state.coolDownEnabled = typeof run.coolDownEnabled === 'boolean' ? run.coolDownEnabled : true;
+            state.coolDownDuration = Math.max(0, Number(run.coolDownDuration ?? 120));
+            state.items = run.items.map((it) => sanitizeItem({ ...it, id: uid() }));
             el.inputWorkoutName.value = state.workoutName;
-            state.loops = Math.max(1, Number(entry.loops) || 1);
-            state.items = entry.items.map((it) => sanitizeItem({ ...it, id: generateId() }));
-            saveCurrentSetup();
-            showSetupMessage('');
-            renderBuiltinPresets();
-            renderSetupList();
-            updateTotalsDisplay();
+            saveCurrentState();
+            renderAllSetup();
+            showMessage(`Loaded "${run.name}".`);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           });
 
+          btns.appendChild(loadBtn);
           card.appendChild(info);
-          card.appendChild(loadBtn);
-          el.previousValuesList.appendChild(card);
+          card.appendChild(btns);
+          el.recentRunsList.appendChild(card);
         });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderAllSetup() {
+        renderPresets();
+        renderWarmUpCoolDown();
+        renderItemsList();
+        updateEstimateDisplay();
+        renderSavedWorkouts();
+        renderRecentRuns();
       }
 
       /* =====================================================================
@@ -1409,13 +2008,28 @@
       ===================================================================== */
       function buildFlattenedSteps() {
         const steps = [];
+
+        if (state.warmUpEnabled && state.warmUpDuration > 0) {
+          steps.push({
+            group: 'Warm Up',
+            phase: 'WARM UP',
+            loop: 0,
+            name: 'Warm Up',
+            isRest: false,
+            mode: 'time',
+            duration: state.warmUpDuration,
+            reps: 0
+          });
+        }
+
         for (let loop = 1; loop <= state.loops; loop++) {
           state.items.forEach((item, idx) => {
             const isReps = !item.isRest && item.mode === 'reps';
             if (isReps && (Number(item.reps) || 0) > 0) {
               steps.push({
+                group: `LOOP ${loop}`,
+                phase: 'EXERCISE',
                 loop,
-                itemIndex: idx,
                 name: item.name.trim() || `Exercise ${idx + 1}`,
                 isRest: false,
                 mode: 'reps',
@@ -1424,9 +2038,10 @@
               });
             } else if (!isReps && (Number(item.duration) || 0) > 0) {
               steps.push({
+                group: `LOOP ${loop}`,
+                phase: item.isRest ? 'REST' : 'EXERCISE',
                 loop,
-                itemIndex: idx,
-                name: item.isRest ? 'REST' : (item.name.trim() || `Exercise ${idx + 1}`),
+                name: item.isRest ? 'Rest' : (item.name.trim() || `Exercise ${idx + 1}`),
                 isRest: Boolean(item.isRest),
                 mode: 'time',
                 duration: Number(item.duration),
@@ -1435,59 +2050,88 @@
             }
           });
         }
+
+        if (state.coolDownEnabled && state.coolDownDuration > 0) {
+          steps.push({
+            group: 'Cool Down',
+            phase: 'COOL DOWN',
+            loop: 0,
+            name: 'Cool Down',
+            isRest: false,
+            mode: 'time',
+            duration: state.coolDownDuration,
+            reps: 0
+          });
+        }
+
         return steps;
       }
 
-      function switchScreen(target) {
-        state.screen = target;
-        if (target === 'active') {
+      function switchScreen(name) {
+        state.screen = name;
+        if (name === 'active') {
           el.screenSetup.classList.add('hidden');
           el.screenActive.classList.remove('hidden');
-          el.screenActive.classList.add('flex');
         } else {
           el.screenActive.classList.add('hidden');
-          el.screenActive.classList.remove('flex');
           el.screenSetup.classList.remove('hidden');
         }
       }
 
-      function startWorkout() {
-        showSetupMessage('');
-        const steps = buildFlattenedSteps();
+      function initStep(index) {
+        runner.currentIndex = index;
+        runner.stepElapsedMs = 0;
 
-        if (steps.length === 0) {
-          showSetupMessage('Add at least one exercise or rest with a timer > 00:00 or reps > 0.');
+        const step = runner.steps[index];
+        if (!step) {
+          finishWorkout();
           return;
         }
 
-        initAudio();
-        saveCurrentSetup();
-        saveRunToHistory();
-        renderPreviousValues();
+        // 3, 2, 1 get-ready countdown before every non-rest step
+        if (!step.isRest) {
+          runner.inCountdown = true;
+          runner.countdownMs = 3000;
+          runner.remainingMs = step.mode === 'time' ? step.duration * 1000 : 0;
+        } else {
+          runner.inCountdown = false;
+          runner.countdownMs = 0;
+          runner.remainingMs = step.duration * 1000;
+        }
+
+        runner.lastTick = performance.now();
+        renderActiveSequence();
+        updateActiveUI();
+        scrollActiveRow();
+      }
+
+      function startWorkout() {
+        showMessage('');
+        const steps = buildFlattenedSteps();
+        if (steps.length === 0) {
+          showMessage('Add at least one step with time > 00:00 or reps > 0.', 3000);
+          return;
+        }
+
+        saveCurrentState();
+        recordRecentRun();
 
         runner.steps = steps;
-        runner.currentIndex = 0;
-        runner.remainingMs = steps[0].mode === 'time' ? steps[0].duration * 1000 : 0;
-        runner.stepElapsedMs = 0;
         runner.totalElapsedMs = 0;
-        runner.lastTickTime = performance.now();
         runner.isPaused = false;
         runner.isDone = false;
-        runner.lastBeepSecond = null;
 
-        // Reset Screen 2 UI
         el.activeWorkoutTitle.textContent = (state.workoutName || '').trim() || 'WORKOUT';
         el.activeHero.classList.remove('hidden');
-        el.activeDoneBanner.classList.add('hidden');
-        el.activeControlsRunning.classList.remove('hidden');
-        el.activeControlsDone.classList.add('hidden');
-        el.activePausedBadge.classList.add('hidden');
-        el.btnPauseResume.textContent = '[PAUSE]';
+        el.doneHero.classList.add('hidden');
+        el.activeControls.classList.remove('hidden');
+        el.doneControls.classList.add('hidden');
+        el.activePausedBanner.classList.add('hidden');
+        el.btnPause.textContent = '[PAUSE]';
 
         switchScreen('active');
-        renderActiveSequence();
-        updateActiveDisplay();
-        scrollActiveRowIntoView();
+        initStep(0);
+        requestWakeLock();
 
         clearInterval(runner.intervalId);
         runner.intervalId = setInterval(tick, 100);
@@ -1497,73 +2141,72 @@
         if (runner.isPaused || runner.isDone) return;
 
         const now = performance.now();
-        const delta = now - runner.lastTickTime;
-        runner.lastTickTime = now;
+        const delta = now - runner.lastTick;
+        runner.lastTick = now;
 
         runner.totalElapsedMs += delta;
 
         const step = runner.steps[runner.currentIndex];
         if (!step) return;
 
+        if (runner.inCountdown) {
+          runner.countdownMs -= delta;
+          if (runner.countdownMs <= 0) {
+            runner.inCountdown = false;
+            runner.countdownMs = 0;
+            runner.lastTick = performance.now();
+          }
+          updateActiveUI();
+          return;
+        }
+
         if (step.mode === 'reps') {
           runner.stepElapsedMs += delta;
-          updateActiveDisplay();
+          updateActiveUI();
         } else {
           runner.remainingMs -= delta;
-
-          const ceilSec = Math.ceil(runner.remainingMs / 1000);
-          if (ceilSec >= 1 && ceilSec <= 3 && runner.lastBeepSecond !== ceilSec) {
-            runner.lastBeepSecond = ceilSec;
-            playCountdownTick();
-          }
-
           if (runner.remainingMs <= 0) {
             advanceStep();
           } else {
-            updateActiveDisplay();
+            updateActiveUI();
           }
         }
       }
 
+      function skipCountdown() {
+        if (!runner.inCountdown || runner.isDone) return;
+        runner.inCountdown = false;
+        runner.countdownMs = 0;
+        runner.lastTick = performance.now();
+        updateActiveUI();
+      }
+
       function advanceStep() {
-        runner.currentIndex += 1;
-        runner.lastBeepSecond = null;
-        runner.stepElapsedMs = 0;
-
-        if (runner.currentIndex >= runner.steps.length) {
+        if (runner.isDone) return;
+        const nextIdx = runner.currentIndex + 1;
+        if (nextIdx >= runner.steps.length) {
           finishWorkout();
-          return;
+        } else {
+          initStep(nextIdx);
         }
-
-        const nextStep = runner.steps[runner.currentIndex];
-        runner.remainingMs = nextStep.mode === 'time' ? nextStep.duration * 1000 : 0;
-        runner.lastTickTime = performance.now();
-
-        playTransitionBeep();
-        renderActiveSequence();
-        updateActiveDisplay();
-        scrollActiveRowIntoView();
       }
 
       function finishWorkout() {
         clearInterval(runner.intervalId);
         runner.intervalId = null;
         runner.isDone = true;
-        runner.remainingMs = 0;
-
-        playCompletionChime();
+        runner.inCountdown = false;
+        releaseWakeLock();
 
         el.activeHero.classList.add('hidden');
-        el.activeDoneBanner.classList.remove('hidden');
-        el.doneSummaryText.textContent = `ELAPSED ${formatTime(runner.totalElapsedMs / 1000)}`;
+        el.doneHero.classList.remove('hidden');
+        el.doneElapsed.textContent = `ELAPSED ${formatMMSS(runner.totalElapsedMs / 1000)}`;
 
-        el.activeControlsRunning.classList.add('hidden');
-        el.activeControlsDone.classList.remove('hidden');
+        el.activeControls.classList.add('hidden');
+        el.doneControls.classList.remove('hidden');
 
-        el.activeLoopIndicator.textContent = `LOOP ${state.loops} OF ${state.loops}`;
-        el.activeStepProgress.textContent = `STEP ${runner.steps.length} / ${runner.steps.length}`;
-        el.activeElapsedTotal.textContent = formatTime(runner.totalElapsedMs / 1000);
-
+        el.activeElapsed.textContent = formatMMSS(runner.totalElapsedMs / 1000);
+        el.activeStepInfo.textContent = `STEP ${runner.steps.length} / ${runner.steps.length}`;
         renderActiveSequence();
       }
 
@@ -1571,12 +2214,14 @@
         if (runner.isDone || state.screen !== 'active') return;
         runner.isPaused = !runner.isPaused;
         if (!runner.isPaused) {
-          runner.lastTickTime = performance.now();
-          el.btnPauseResume.textContent = '[PAUSE]';
-          el.activePausedBadge.classList.add('hidden');
+          runner.lastTick = performance.now();
+          el.btnPause.textContent = '[PAUSE]';
+          el.activePausedBanner.classList.add('hidden');
+          requestWakeLock();
         } else {
-          el.btnPauseResume.textContent = '[RESUME]';
-          el.activePausedBadge.classList.remove('hidden');
+          el.btnPause.textContent = '[RESUME]';
+          el.activePausedBanner.classList.remove('hidden');
+          releaseWakeLock();
         }
       }
 
@@ -1585,124 +2230,107 @@
         runner.intervalId = null;
         runner.isPaused = false;
         runner.isDone = false;
+        releaseWakeLock();
         switchScreen('setup');
       }
 
-      function updateActiveDisplay() {
+      function updateActiveUI() {
         if (runner.isDone) return;
         const step = runner.steps[runner.currentIndex];
         if (!step) return;
 
-        el.activeLoopIndicator.textContent = `LOOP ${step.loop} OF ${state.loops}`;
-        el.activeStepProgress.textContent = `STEP ${runner.currentIndex + 1} / ${runner.steps.length}`;
-        el.activeElapsedTotal.textContent = formatTime(runner.totalElapsedMs / 1000);
-
-        el.activeStepLabel.textContent = step.isRest ? 'REST' : (step.mode === 'reps' ? 'REPS' : 'EXERCISE');
+        el.activeLoopInfo.textContent = step.loop > 0 ? `LOOP ${step.loop} / ${state.loops}` : step.phase;
+        el.activeStepInfo.textContent = `STEP ${runner.currentIndex + 1} / ${runner.steps.length}`;
+        el.activeElapsed.textContent = formatMMSS(runner.totalElapsedMs / 1000);
         el.activeStepName.textContent = step.name;
 
-        const activeRowLive = document.getElementById('active-row-live-value');
+        const liveRowVal = document.getElementById('seq-live-val');
+
+        if (runner.inCountdown) {
+          const digit = Math.max(1, Math.ceil(runner.countdownMs / 1000));
+          el.activePhaseBadge.textContent = 'GET READY';
+          el.activeBigReadout.textContent = String(digit);
+          el.activeSubReadout.classList.add('hidden');
+          el.btnSkipCountdown.classList.remove('hidden');
+          el.btnDoneNext.classList.add('hidden');
+          el.btnSkipTimed.classList.add('hidden');
+          if (liveRowVal) liveRowVal.textContent = `GET READY ${digit}`;
+          return;
+        }
+
+        el.activePhaseBadge.textContent = step.phase;
+        el.btnSkipCountdown.classList.add('hidden');
 
         if (step.mode === 'reps') {
-          el.activeStepReadout.textContent = `${step.reps} REPS`;
-          el.activeRepsElapsed.textContent = `elapsed ${formatTime(runner.stepElapsedMs / 1000)}`;
-          el.activeRepsElapsed.classList.remove('hidden');
-          el.activeRepsAction.classList.remove('hidden');
-          if (activeRowLive) {
-            activeRowLive.textContent = `${step.reps} reps`;
-          }
+          el.activeBigReadout.textContent = `${step.reps} REPS`;
+          el.activeSubReadout.textContent = `elapsed ${formatMMSS(runner.stepElapsedMs / 1000)}`;
+          el.activeSubReadout.classList.remove('hidden');
+          el.btnDoneNext.classList.remove('hidden');
+          el.btnSkipTimed.classList.add('hidden');
+          if (liveRowVal) liveRowVal.textContent = `${step.reps} reps`;
         } else {
-          const formatted = formatCountdown(runner.remainingMs);
-          el.activeStepReadout.textContent = formatted;
-          el.activeRepsElapsed.classList.add('hidden');
-          el.activeRepsAction.classList.add('hidden');
-          if (activeRowLive) {
-            activeRowLive.textContent = formatted;
-          }
+          const formatted = formatCountdownMMSS(runner.remainingMs);
+          el.activeBigReadout.textContent = formatted;
+          el.activeSubReadout.classList.add('hidden');
+          el.btnDoneNext.classList.add('hidden');
+          el.btnSkipTimed.classList.remove('hidden');
+          if (liveRowVal) liveRowVal.textContent = formatted;
         }
       }
 
       function renderActiveSequence() {
         el.activeSequenceList.innerHTML = '';
-        let lastLoopRendered = 0;
+        let lastGroup = '';
 
         runner.steps.forEach((step, idx) => {
-          if (step.loop !== lastLoopRendered) {
-            lastLoopRendered = step.loop;
-            const divider = document.createElement('div');
-            divider.className = 'pt-3 pb-1.5 text-[11px] uppercase tracking-widest text-muted select-none';
-            divider.textContent = `--- LOOP ${step.loop} ---`;
-            el.activeSequenceList.appendChild(divider);
+          if (step.group !== lastGroup) {
+            lastGroup = step.group;
+            const hdr = document.createElement('div');
+            hdr.className = 'seq-group-header';
+            hdr.textContent = `--- ${step.group} ---`;
+            el.activeSequenceList.appendChild(hdr);
           }
 
-          const isFinished = runner.isDone || idx < runner.currentIndex;
-          const isCurrent = !runner.isDone && idx === runner.currentIndex;
+          const isDone = runner.isDone || idx < runner.currentIndex;
+          const isActive = !runner.isDone && idx === runner.currentIndex;
 
           const row = document.createElement('div');
-          row.className =
-            'flex items-center justify-between gap-3 px-2.5 py-2 rounded transition-colors ' +
-            (isCurrent
-              ? 'bg-accent-soft text-main font-semibold'
-              : isFinished
-                ? 'text-done'
-                : 'text-main');
-
-          if (isCurrent) {
-            row.id = 'active-step-row';
-          }
+          row.className = 'seq-row ' + (isActive ? 'is-active' : isDone ? 'is-done' : 'is-upcoming');
+          if (isActive) row.id = 'seq-active-row';
 
           const left = document.createElement('div');
-          left.className = 'flex items-center gap-2 min-w-0';
+          left.className = 'seq-row-left';
 
           const marker = document.createElement('span');
-          marker.className = 'w-4 shrink-0 text-center ' + (isCurrent ? 'text-accent font-bold' : 'text-muted');
-          marker.textContent = isCurrent ? '>' : isFinished ? '✓' : '·';
+          marker.className = 'seq-marker';
+          marker.textContent = isActive ? '>' : isDone ? '✓' : '·';
 
-          const nameSpan = document.createElement('span');
-          nameSpan.className =
-            'truncate ' +
-            (isFinished ? 'line-through' : '') +
-            (step.isRest && !isCurrent ? ' italic' : '');
-          nameSpan.textContent = step.name;
+          const name = document.createElement('span');
+          name.className = 'seq-name';
+          name.textContent = step.name;
 
           left.appendChild(marker);
-          left.appendChild(nameSpan);
+          left.appendChild(name);
 
-          const right = document.createElement('div');
-          right.className = 'flex items-center gap-2.5 shrink-0 tabular-nums';
-
-          const staticValue = step.mode === 'reps' ? `${step.reps} reps` : formatTime(step.duration);
-
-          if (isFinished) {
-            const doneTag = document.createElement('span');
-            doneTag.className = 'text-[10px] uppercase tracking-wider text-done';
-            doneTag.textContent = 'DONE';
-            right.appendChild(doneTag);
-
-            const val = document.createElement('span');
-            val.className = 'text-done line-through';
-            val.textContent = staticValue;
-            right.appendChild(val);
-          } else if (isCurrent) {
-            const liveVal = document.createElement('span');
-            liveVal.id = 'active-row-live-value';
-            liveVal.className = 'text-accent font-bold';
-            liveVal.textContent = step.mode === 'reps' ? `${step.reps} reps` : formatCountdown(runner.remainingMs);
-            right.appendChild(liveVal);
+          const val = document.createElement('span');
+          val.className = 'seq-val';
+          if (isActive) {
+            val.id = 'seq-live-val';
+            val.textContent = runner.inCountdown
+              ? `GET READY ${Math.max(1, Math.ceil(runner.countdownMs / 1000))}`
+              : (step.mode === 'reps' ? `${step.reps} reps` : formatCountdownMMSS(runner.remainingMs));
           } else {
-            const val = document.createElement('span');
-            val.className = 'text-muted';
-            val.textContent = staticValue;
-            right.appendChild(val);
+            val.textContent = step.mode === 'reps' ? `${step.reps} reps` : formatMMSS(step.duration);
           }
 
           row.appendChild(left);
-          row.appendChild(right);
+          row.appendChild(val);
           el.activeSequenceList.appendChild(row);
         });
       }
 
-      function scrollActiveRowIntoView() {
-        const activeRow = document.getElementById('active-step-row');
+      function scrollActiveRow() {
+        const activeRow = document.getElementById('seq-active-row');
         if (activeRow) {
           activeRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
@@ -1711,111 +2339,130 @@
       /* =====================================================================
          EVENT LISTENERS
       ===================================================================== */
-      function handleThemeToggle() {
+      function toggleTheme() {
         applyTheme(state.theme === 'dark' ? 'light' : 'dark');
       }
 
-      function handleSoundToggle() {
-        state.soundEnabled = !state.soundEnabled;
-        updateSoundButtons();
-        if (state.soundEnabled) {
-          playCountdownTick();
-        }
-      }
+      el.btnThemeSetup.addEventListener('click', toggleTheme);
+      el.btnThemeActive.addEventListener('click', toggleTheme);
 
-      el.btnThemeToggleSetup.addEventListener('click', handleThemeToggle);
-      el.btnThemeToggleActive.addEventListener('click', handleThemeToggle);
-      el.btnSoundToggleSetup.addEventListener('click', handleSoundToggle);
-      el.btnSoundToggleActive.addEventListener('click', handleSoundToggle);
+      el.btnSavePreset.addEventListener('click', saveChangesToActivePreset);
+      el.btnRestorePreset.addEventListener('click', restoreActivePresetDefault);
 
-      el.inputWorkoutName.addEventListener('input', (e) => {
-        state.workoutName = e.target.value;
-        saveCurrentSetup();
+      // Warm Up & Cool Down listeners
+      el.btnToggleWarmup.addEventListener('click', () => {
+        state.warmUpEnabled = !state.warmUpEnabled;
+        saveCurrentState();
+        renderWarmUpCoolDown();
+        updateEstimateDisplay();
       });
 
-      el.btnSaveWorkout.addEventListener('click', saveNamedWorkout);
+      el.btnToggleCooldown.addEventListener('click', () => {
+        state.coolDownEnabled = !state.coolDownEnabled;
+        saveCurrentState();
+        renderWarmUpCoolDown();
+        updateEstimateDisplay();
+      });
+
+      function bindPhaseDuration(minEl, secEl, propName) {
+        function sync() {
+          let m = parseInt(minEl.value, 10);
+          let s = parseInt(secEl.value, 10);
+          if (isNaN(m) || m < 0) m = 0;
+          if (m > 99) m = 99;
+          if (isNaN(s) || s < 0) s = 0;
+          if (s > 59) s = 59;
+          state[propName] = m * 60 + s;
+          saveCurrentState();
+          updateEstimateDisplay();
+        }
+        minEl.addEventListener('input', sync);
+        secEl.addEventListener('input', sync);
+        minEl.addEventListener('blur', () => {
+          minEl.value = String(Math.floor(state[propName] / 60)).padStart(2, '0');
+        });
+        secEl.addEventListener('blur', () => {
+          secEl.value = String(state[propName] % 60).padStart(2, '0');
+        });
+        minEl.addEventListener('focus', () => minEl.select());
+        secEl.addEventListener('focus', () => secEl.select());
+      }
+
+      bindPhaseDuration(el.warmupMin, el.warmupSec, 'warmUpDuration');
+      bindPhaseDuration(el.cooldownMin, el.cooldownSec, 'coolDownDuration');
 
       el.btnAddExercise.addEventListener('click', () => {
-        showSetupMessage('');
-        state.items.push({ id: generateId(), name: '', isRest: false, mode: 'time', duration: 45, reps: 10 });
-        saveCurrentSetup();
-        renderSetupList();
-        updateTotalsDisplay();
-        const inputs = el.itemsList.querySelectorAll('input[type="text"]');
+        state.items.push({ id: uid(), name: '', isRest: false, mode: 'time', duration: 45, reps: 10 });
+        saveCurrentState();
+        renderItemsList();
+        updateEstimateDisplay();
+        const inputs = el.itemsList.querySelectorAll('.item-name-input');
         if (inputs.length > 0) inputs[inputs.length - 1].focus();
       });
 
       el.btnAddRest.addEventListener('click', () => {
-        showSetupMessage('');
-        const prevRest = state.exercisePrev['rest'];
-        const restDur = prevRest && prevRest.duration > 0 ? prevRest.duration : 15;
-        state.items.push({
-          id: generateId(),
-          name: 'Rest',
-          isRest: true,
-          mode: 'time',
-          duration: restDur,
-          reps: 10
-        });
-        saveCurrentSetup();
-        renderSetupList();
-        updateTotalsDisplay();
+        state.items.push({ id: uid(), name: 'Rest', isRest: true, mode: 'time', duration: 15, reps: 10 });
+        saveCurrentState();
+        renderItemsList();
+        updateEstimateDisplay();
       });
 
       el.btnLoopsDec.addEventListener('click', () => {
         if (state.loops > 1) {
           state.loops -= 1;
-          saveCurrentSetup();
-          updateTotalsDisplay();
+          saveCurrentState();
+          updateEstimateDisplay();
         }
       });
 
       el.btnLoopsInc.addEventListener('click', () => {
         if (state.loops < 99) {
           state.loops += 1;
-          saveCurrentSetup();
-          updateTotalsDisplay();
+          saveCurrentState();
+          updateEstimateDisplay();
         }
       });
 
       el.inputLoops.addEventListener('input', () => {
-        let val = parseInt(el.inputLoops.value, 10);
-        if (isNaN(val) || val < 1) val = 1;
-        if (val > 99) val = 99;
-        state.loops = val;
-        saveCurrentSetup();
-        updateTotalsDisplay();
+        let v = parseInt(el.inputLoops.value, 10);
+        if (isNaN(v) || v < 1) v = 1;
+        if (v > 99) v = 99;
+        state.loops = v;
+        saveCurrentState();
+        updateEstimateDisplay();
       });
 
       el.btnReset.addEventListener('click', () => {
-        showSetupMessage('');
-        const activePreset =
-          BUILTIN_PRESETS.find((p) => p.id === state.activePresetId) || BUILTIN_PRESETS[0];
-        loadBuiltinPreset(activePreset, false);
+        const targetId = state.activePresetId || DEFAULT_PRESETS[0].id;
+        loadPreset(targetId, false);
+        showMessage('Reset workout.');
       });
 
       el.btnStart.addEventListener('click', startWorkout);
 
-      el.btnClearHistory.addEventListener('click', () => {
-        state.history = [];
-        state.exercisePrev = {};
-        safeWriteStorage(STORAGE_KEYS.HISTORY, []);
-        safeWriteStorage(STORAGE_KEYS.EXERCISE_PREV, {});
-        renderPreviousValues();
-        renderSetupList();
+      el.inputWorkoutName.addEventListener('input', (e) => {
+        state.workoutName = e.target.value;
+        saveCurrentState();
       });
 
-      el.btnDoneNext.addEventListener('click', () => {
-        if (state.screen === 'active' && !runner.isDone) {
-          advanceStep();
-        }
+      el.btnSaveWorkout.addEventListener('click', saveCustomWorkout);
+
+      el.btnClearRuns.addEventListener('click', () => {
+        state.recentRuns = [];
+        writeStorage(STORAGE_KEYS.RECENT_RUNS, []);
+        renderRecentRuns();
       });
 
-      el.btnPauseResume.addEventListener('click', togglePause);
+      // Screen 2 controls
+      el.btnSkipCountdown.addEventListener('click', skipCountdown);
+      el.btnDoneNext.addEventListener('click', advanceStep);
+      el.btnSkipTimed.addEventListener('click', advanceStep);
+      el.btnPause.addEventListener('click', togglePause);
       el.btnStop.addEventListener('click', stopWorkout);
-      el.btnBackToSetup.addEventListener('click', stopWorkout);
+      el.btnBackSetup.addEventListener('click', stopWorkout);
+      el.btnRestart.addEventListener('click', startWorkout);
 
-      // Keyboard shortcuts on Screen 2: Space = Pause/Resume, Enter = Done -> Next (for REPS)
+      // Keyboard shortcuts on Screen 2
       document.addEventListener('keydown', (e) => {
         if (state.screen !== 'active' || runner.isDone) return;
         if (e.code === 'Space') {
@@ -1823,7 +2470,10 @@
           togglePause();
         } else if (e.code === 'Enter') {
           const step = runner.steps[runner.currentIndex];
-          if (step && step.mode === 'reps') {
+          if (runner.inCountdown) {
+            e.preventDefault();
+            skipCountdown();
+          } else if (step && step.mode === 'reps') {
             e.preventDefault();
             advanceStep();
           }
@@ -1831,44 +2481,29 @@
       });
 
       /* =====================================================================
-         INITIALIZATION
+         INIT
       ===================================================================== */
       function init() {
-        const savedTheme = safeReadStorage(STORAGE_KEYS.THEME, 'dark');
-        applyTheme(savedTheme);
+        applyTheme(readStorage(STORAGE_KEYS.THEME, 'dark'));
+        state.presetOverrides = readStorage(STORAGE_KEYS.PRESET_OVERRIDES, {});
+        state.savedWorkouts = readStorage(STORAGE_KEYS.SAVED_WORKOUTS, []);
+        state.recentRuns = readStorage(STORAGE_KEYS.RECENT_RUNS, []);
 
-        const savedSound = safeReadStorage(STORAGE_KEYS.SOUND, true);
-        state.soundEnabled = Boolean(savedSound);
-        updateSoundButtons();
-
-        state.savedWorkouts = safeReadStorage(STORAGE_KEYS.SAVED_WORKOUTS, []);
-        state.history = safeReadStorage(STORAGE_KEYS.HISTORY, []);
-        state.exercisePrev = safeReadStorage(STORAGE_KEYS.EXERCISE_PREV, {});
-
-        const savedCurrent = safeReadStorage(STORAGE_KEYS.CURRENT, null);
-        if (savedCurrent && Array.isArray(savedCurrent.items) && savedCurrent.items.length > 0) {
-          state.workoutName = String(savedCurrent.workoutName || '');
-          state.loops = Math.max(1, Number(savedCurrent.loops) || 1);
-          state.items = savedCurrent.items.map((it) => sanitizeItem(it));
-          const matchedPreset = BUILTIN_PRESETS.find(
-            (p) => p.name.toLowerCase() === state.workoutName.trim().toLowerCase()
-          );
-          state.activePresetId = matchedPreset ? matchedPreset.id : null;
+        const saved = readStorage(STORAGE_KEYS.CURRENT, null);
+        if (saved && Array.isArray(saved.items) && saved.items.length > 0) {
+          state.activePresetId = saved.activePresetId || null;
+          state.workoutName = String(saved.workoutName || '');
+          state.loops = Math.max(1, Number(saved.loops) || 1);
+          state.warmUpEnabled = typeof saved.warmUpEnabled === 'boolean' ? saved.warmUpEnabled : true;
+          state.warmUpDuration = Math.max(0, Number(saved.warmUpDuration ?? 120));
+          state.coolDownEnabled = typeof saved.coolDownEnabled === 'boolean' ? saved.coolDownEnabled : true;
+          state.coolDownDuration = Math.max(0, Number(saved.coolDownDuration ?? 120));
+          state.items = saved.items.map((it) => sanitizeItem(it));
+          el.inputWorkoutName.value = state.workoutName;
+          renderAllSetup();
         } else {
-          const defaultPreset = BUILTIN_PRESETS[0];
-          state.activePresetId = defaultPreset.id;
-          state.workoutName = defaultPreset.name;
-          state.loops = defaultPreset.loops;
-          state.items = defaultPreset.items.map((it) => sanitizeItem({ ...it, id: generateId() }));
+          loadPreset(DEFAULT_PRESETS[0].id, false);
         }
-
-        el.inputWorkoutName.value = state.workoutName;
-
-        renderBuiltinPresets();
-        renderSetupList();
-        updateTotalsDisplay();
-        renderSavedWorkouts();
-        renderPreviousValues();
       }
 
       init();
